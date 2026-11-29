@@ -4,6 +4,7 @@ namespace Feature.PassiveEffect.Script
     {
         Permanent,  
         UntilTurnEnd,  
-        Turns 
+        Turns,
+        Temporary   // в слоте временных, но в конце хода не снимается — только вручную Remove
     }
 }

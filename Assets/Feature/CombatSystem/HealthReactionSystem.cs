@@ -16,7 +16,13 @@ namespace Feature.CombatSystem
 
         public bool ApplyDamage(CardAndHealthEntityOwnerData target, int damage, DamageType type, bool targetIsHero, CardAndHealthEntityOwnerData source)
         {
-            int afterShield = _shieldSystem.TryBlock(target, damage, type);
+            // Свои атаки: щит полностью гасит урон и не тратит прочность,
+            // если у цели SelfInvincibleShieldPassive.
+            bool selfHit = source == target;
+            bool shieldImmune = selfHit && target.PassiveEffects.ActivePassives.CurrentValue
+                .Any(passive => passive is SelfInvincibleShieldPassive);
+
+            int afterShield = shieldImmune ? 0 : _shieldSystem.TryBlock(target, damage, type);
 
             int finalDamage = CalculateFinalDamage(target, afterShield, type, targetIsHero);
 
