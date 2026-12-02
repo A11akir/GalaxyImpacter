@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Feature.GameSessionData;
+using Sirenix.OdinInspector;
 using UnityEngine;
 
 namespace Feature.CardEffect.Script
@@ -12,6 +13,14 @@ namespace Feature.CardEffect.Script
     {
         [SerializeField] protected TargetSelectionType TargetSelection = TargetSelectionType.Target;
         [SerializeField] protected bool RandomSingleTarget;
+
+        /// <summary>
+        /// Сузить пул целей по фильтру карты (как в генерации карт): редкость,
+        /// класс, конкретная карта. Работает поверх TargetSelection.
+        /// </summary>
+        [SerializeField] protected bool UseTargetFilter;
+
+        [SerializeField, ShowIf(nameof(UseTargetFilter))] protected CardPickFilter TargetFilter = new();
 
         [SerializeReference] protected List<ITargetModifier> _targetModifiers = new();
 
@@ -157,7 +166,26 @@ namespace Feature.CardEffect.Script
         }
 
         /// <summary>Пул целей эффекта по его TargetSelection (используется модификаторами целей).</summary>
-        public List<CardAndHealthEntityOwnerData> GetTargetsPool(EffectContext ctx) =>
-            TargetScopeResolver.Resolve(TargetSelection, ctx.Caster, ctx.Target, ctx.GameSessionModel);
+        public List<CardAndHealthEntityOwnerData> GetTargetsPool(EffectContext ctx)
+        {
+            var pool = TargetScopeResolver.Resolve(TargetSelection, ctx.Caster, ctx.Target, ctx.GameSessionModel);
+
+            if (!UseTargetFilter) return pool;
+
+            // Фильтр сужает уже выбранную область (свои/враги/все).
+            return pool.Where(owner => MatchesTargetFilter(owner, ctx)).ToList();
+        }
+
+        /// <summary>Карта, из которой создано существо. У героя карты нет.</summary>
+        private static CardStatsData FindCard(CardAndHealthEntityOwnerData owner, EffectContext ctx)
+        {
+            var side = ctx.GameSessionModel.GetPlayerDataByOwner(owner);
+            if (side == null || owner == side.MainHeroEntity()) return null;
+
+            return side.CardsInBoard.CurrentValue.FirstOrDefault(card => card != null && card.id == owner.CardId);
+        }
+
+        private bool MatchesTargetFilter(CardAndHealthEntityOwnerData owner, EffectContext ctx) =>
+            ctx.CardPoolPickSystem.MatchesFilter(FindCard(owner, ctx), TargetFilter, ctx);
     }
 }

@@ -39,6 +39,25 @@ namespace Feature.CardEffect.Script
             return copy;
         }
 
+        /// <summary>
+        /// Подходит ли карта под фильтр. Для фильтра целей: копия существа на поле
+        /// сверяется с шаблоном из SpecificCard по имени.
+        /// </summary>
+        public bool MatchesFilter(CardStatsData card, CardPickFilter filter, EffectContext ctx)
+        {
+            if (card == null) return false;
+
+            if (filter.SpecificCard.Length > 0)
+                return filter.SpecificCard.Any(specific => specific != null && specific.Name == card.Name);
+
+            var requiredClass = ResolveClass(filter, ctx);
+
+            if (!MatchesType(card, filter) || !MatchesClass(card, requiredClass))
+                return false;
+
+            return ResolveRarities(filter, ctx, requiredClass).Contains(card.Rarity);
+        }
+
         #region Подбор
 
         /// <summary>

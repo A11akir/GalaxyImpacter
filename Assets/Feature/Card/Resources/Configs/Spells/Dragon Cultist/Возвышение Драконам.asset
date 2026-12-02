@@ -26,7 +26,8 @@ MonoBehaviour:
   _values: 05000000
   _description: "\u0412\u0430\u0448\u0438 \u0414\u0440\u0430\u043A\u043E\u043D\u044B
     \u043F\u043E\u043B\u0443\u0447\u0430\u044E\u0442 5 \u0437\u0434\u043E\u0440\u043E\u0432\u044C\u044F."
-  _effects: []
+  _effects:
+  - rid: 3209867031696375815
   _targetCheck:
     rid: -2
   references:
@@ -34,3 +35,22 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
+    - rid: 3209867031696375815
+      type: {class: AddHealthEffect, ns: Feature.CardEffect.Script, asm: Assembly-CSharp}
+      data:
+        TargetSelection: 7
+        RandomSingleTarget: 0
+        UseTargetFilter: 1
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard:
+          - {fileID: 11400000, guid: 3a3116ae666c58544b513b7f2af64bb9, type: 2}
+          - {fileID: 11400000, guid: 2e461f3a2e2779a459501d3064e00c70, type: 2}
+          - {fileID: 11400000, guid: cbad663d08a8ee749a5cabae6a44b66d, type: 2}
+        _targetModifiers: []
+        _valueSource:
+          rid: -2

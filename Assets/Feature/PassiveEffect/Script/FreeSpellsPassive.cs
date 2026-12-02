@@ -94,8 +94,7 @@ namespace Feature.PassiveEffect.Script
             _discounted.Clear();
         }
 
-        private static bool IsSpell(CardStatsData card) =>
-            card is SpellCardData && card is not MinionCardData;
+        private static bool IsSpell(CardStatsData card) => card is SpellCardData;
 
         public override PassiveEffectBase Clone()
         {
