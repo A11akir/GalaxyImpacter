@@ -8,5 +8,6 @@ namespace Feature.CombatSystem
         public CardAndHealthEntityOwnerData Target;
         public CardStatsData SourceCard;
         public int Amount;
+        public DamageType Type;
     }
 }

@@ -1,6 +1,7 @@
 using System;
 using Feature.Card.Script;
 using Feature.CardEffect.Script;
+using Feature.CombatSystem;
 using Feature.DamageEffect;
 using Feature.Entity.Script;
 using Feature.GoogleSheets;
@@ -42,7 +43,7 @@ namespace Feature.Battlefield.Script.View
         [SerializeField] private ShieldView _shieldView;
         public PassiveEffectsContainerView PassiveEffectsView => _passiveEffectsView;
         public ShieldView ShieldView => _shieldView;
-        public void ShowDamage(int amount) => _damagePopup.Show(amount);
+        public void ShowDamage(int amount, DamageType type) => _damagePopup.Show(amount, type);
 
         public event Action OnClicked;
 

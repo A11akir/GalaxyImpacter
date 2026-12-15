@@ -65,7 +65,7 @@ namespace Feature.Entity.Script
         private void HandleDamage(DamageDealtInfo info)
         {
             if (info.Target != _owner) return;
-            _entityView.ShowDamage(info.Amount);
+            _entityView.ShowDamage(info.Amount, info.Type);
         }
 
         public void Dispose()

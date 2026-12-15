@@ -42,7 +42,10 @@ namespace Feature.CombatSystem
             if (result.LostHealth > 0 && !result.Lethal && target.HealthValue > 0)
                 _eventDispatcher.Notify(target, new DamageTakenInfo(target, source, result.LostHealth));
 
-            var info = new DamageDealtInfo { Source = source, Target = target, SourceCard = sourceCard, Amount = damage };
+            var info = new DamageDealtInfo
+            {
+                Source = source, Target = target, SourceCard = sourceCard, Amount = damage, Type = type
+            };
             if (source != null) _eventDispatcher.Notify(source, info);
 
             return result;

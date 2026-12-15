@@ -261,6 +261,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _damageText: {fileID: 8743534355253474972}
+  _damageIcon: {fileID: 762563751494597441}
+  _pureDamageColor: {r: 0.12, g: 0.5, b: 1, a: 1}
+  _pureDamageMaterial: {fileID: 2100000, guid: 9897748118cb461bba2b564018eefd12, type: 2}
   _canvasGroup: {fileID: 3118326412231256805}
   _lifetime: 1
   _floatDistance: 60
