@@ -49,7 +49,7 @@ namespace Feature.PassiveEffect.Script
 
             if (bonus == null)
             {
-                bonus = new FireDamageBonus();
+                bonus = new FireDamageBonus { SourceCard = SourceCard, HideView = HideView };
                 bonus.SetConfig(_bonusConfig);
                 bonus.AddBonus(_bonusPerHit.Value);   // значение до добавления — вьюха сразу покажет итог
                 _owner.PassiveEffects.Add(bonus);
