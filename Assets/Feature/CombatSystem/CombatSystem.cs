@@ -35,6 +35,8 @@ namespace Feature.CombatSystem
             if (target == null || target.HealthValue <= 0 || damage <= 0) return default;
 
             var result = _healthReactionSystem.ApplyDamage(target, damage, type, IsHero(target), source);
+            if (result.LostHealth > 0 && !result.Lethal && target.HealthValue > 0)
+                _eventDispatcher.Notify(target, new DamageTakenInfo(target, source, result.LostHealth));
 
             var info = new DamageDealtInfo { Source = source, Target = target, SourceCard = sourceCard, Amount = damage };
             if (source != null) _eventDispatcher.Notify(source, info);
