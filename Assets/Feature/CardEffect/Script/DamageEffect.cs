@@ -55,6 +55,17 @@ namespace Feature.CardEffect.Script
         protected virtual int GetBaseValue(EffectContext context) => GetValue(context);
 
 
+        // Суммируем только прямые попадания этого эффекта, без ответного урона.
+        protected int DealAndSumDamage(EffectContext context)
+        {
+            ResolveAttack(context, out int damage, out var targets);
+            int total = 0;
+            foreach (var target in targets)
+                total += context.CombatSystem.DealDamageAndMeasure(
+                    target, damage, context.Caster, context.CardData, _damageType).LostHealth;
+            return total;
+        }
+
         private static float ResolveCritMultiplier(EffectContext context)
         {
             context.CritSystem.Resolve(context.Caster, context.GameSessionModel, context.CardData);
