@@ -24,19 +24,22 @@ namespace Feature.CombatSystem
             int damage,
             CardAndHealthEntityOwnerData source,
             CardStatsData sourceCard = null,
-            DamageType type = DamageType.Normal)
+            DamageType type = DamageType.Normal) =>
+            DealDamageAndMeasure(target, damage, source, sourceCard, type).Lethal;
+
+        // Потеря HP именно от этого удара, без избыточного урона и вложенных атак.
+        public (int LostHealth, bool Lethal) DealDamageAndMeasure(
+            CardAndHealthEntityOwnerData target, int damage, CardAndHealthEntityOwnerData source,
+            CardStatsData sourceCard = null, DamageType type = DamageType.Normal)
         {
-            if (target == null) return false;
-            if (damage <= 0) return false;
+            if (target == null || target.HealthValue <= 0 || damage <= 0) return default;
 
-            bool isLethal = _healthReactionSystem.ApplyDamage(target, damage, type, IsHero(target), source);
-
-            target.LastDamageSource = source;
+            var result = _healthReactionSystem.ApplyDamage(target, damage, type, IsHero(target), source);
 
             var info = new DamageDealtInfo { Source = source, Target = target, SourceCard = sourceCard, Amount = damage };
-            _eventDispatcher.Notify(source, info);
+            if (source != null) _eventDispatcher.Notify(source, info);
 
-            return isLethal;
+            return result;
         }
 
         /// <summary>Восстанавливает HP цели с учётом запретов на лечение. Возвращает сколько реально вылечено.</summary>

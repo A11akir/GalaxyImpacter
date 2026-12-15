@@ -14,7 +14,7 @@ namespace Feature.CombatSystem
             _shieldSystem = shieldSystem;
         }
 
-        public bool ApplyDamage(CardAndHealthEntityOwnerData target, int damage, DamageType type, bool targetIsHero, CardAndHealthEntityOwnerData source)
+        public (int LostHealth, bool Lethal) ApplyDamage(CardAndHealthEntityOwnerData target, int damage, DamageType type, bool targetIsHero, CardAndHealthEntityOwnerData source)
         {
             // Свои атаки: щит полностью гасит урон и не тратит прочность,
             // если у цели SelfInvincibleShieldPassive.
@@ -24,7 +24,10 @@ namespace Feature.CombatSystem
 
             int afterShield = shieldImmune ? 0 : _shieldSystem.TryBlock(target, damage, type);
 
-            int finalDamage = CalculateFinalDamage(target, afterShield, type, targetIsHero);
+            if (type == DamageType.Deadly && !targetIsHero && afterShield > 0)
+                return LoseHealth(target, target.HealthValue, source);
+
+            int finalDamage = type == DamageType.Pure ? afterShield : ApplyArmor(target, afterShield);
 
             var reactions = target.PassiveEffects.ActivePassives.CurrentValue
                 .OfType<IDamageReaction>()
@@ -33,11 +36,10 @@ namespace Feature.CombatSystem
             foreach (var reaction in reactions)
             {
                 if (reaction.ReactToDamage(target, ref finalDamage, source))
-                    return false;   // урон заблокирован реакцией — смерть не наступила
+                    return default;
             }
 
-            target.HealthValue -= finalDamage;
-            return target.HealthValue <= 0;   // наступила ли смерть
+            return LoseHealth(target, finalDamage, source);
         }
 
         /// <summary>Восстанавливает HP с учётом запретов. Возвращает сколько реально вылечено.</summary>
@@ -63,25 +65,17 @@ namespace Feature.CombatSystem
             return target.HealthValue - healthBefore;
         }
 
-        private int CalculateFinalDamage(CardAndHealthEntityOwnerData target, int damage, DamageType type, bool targetIsHero)
+        private static (int LostHealth, bool Lethal) LoseHealth(
+            CardAndHealthEntityOwnerData target, int damage, CardAndHealthEntityOwnerData source)
         {
-            switch (type)
-            {
-                case DamageType.Pure:
-                    return damage;
+            int before = target.HealthValue;
+            if (damage <= 0 || before <= 0) return default;
 
-                case DamageType.Deadly:
-                    if (!targetIsHero && damage > 0)
-                    {
-                        target.HealthValue = 0;
-                        return 0;
-                    }
-                    return ApplyArmor(target, damage);
-
-                case DamageType.Normal:
-                default:
-                    return ApplyArmor(target, damage);
-            }
+            // Подписчики Health синхронно обрабатывают смерть.
+            target.LastDamageSource = source;
+            int lost = System.Math.Min(before, damage);
+            target.HealthValue = before - lost;
+            return (lost, lost == before);
         }
 
         private int ApplyArmor(CardAndHealthEntityOwnerData target, int damage)
