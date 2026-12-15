@@ -1,0 +1,274 @@
+using System.Collections.Generic;
+using System.Reflection;
+using Feature.Card.Script;
+using Feature.CardEffect.Script;
+using Feature.CombatSystem;
+using Feature.Data;
+using Feature.GameSessionData;
+using Feature.GoogleSheets;
+using Feature.Hero;
+using Feature.PassiveEffect;
+using Feature.PassiveEffect.Script;
+using NUnit.Framework;
+using UnityEngine;
+
+public class DragonbornEffectTests
+{
+    private GameSessionModel _model;
+    private GameData _data;
+    private EffectContext _ctx;
+    private CardAndHealthEntityOwnerData _caster, _target;
+    private readonly List<ScriptableObject> _assets = new();
+
+    [SetUp]
+    public void SetUp()
+    {
+        _model = new GameSessionModel(new GameSessionPlayerData(), new GameSessionPlayerData());
+        _model.PlayerHero.MainHeroEntity().HealthValue = _model.EnemyHero.MainHeroEntity().HealthValue = 100;
+        _caster = AddMinion(_model.PlayerHero);
+        _target = AddMinion(_model.EnemyHero);
+        var events = new GameEventDispatcher();
+        _data = ScriptableObject.CreateInstance<GameData>();
+        _assets.Add(_data);
+        _ctx = new EffectContext
+        {
+            Caster = _caster, Target = _target, GameSessionModel = _model,
+            CombatSystem = new CombatSystem(events, _model, new HealthReactionSystem(new ShieldSystem())),
+            CritSystem = new CritSystem(), CardData = Spell(1), EventDispatcher = events,
+            CardPoolPickSystem = new CardPoolPickSystem(_data)
+        };
+    }
+
+    [TearDown]
+    public void TearDown()
+    {
+        foreach (var asset in _assets) Object.DestroyImmediate(asset);
+        _assets.Clear();
+    }
+
+    private static CardAndHealthEntityOwnerData AddMinion(GameSessionPlayerData side)
+    {
+        var owner = new CardAndHealthEntityOwnerData { HealthValue = 12, MaxHealth = 12 };
+        side.CardAndHealthEntityOwners.Add(owner);
+        new PassiveEffectsLifecycleSystem(owner, owner.PassiveEffects);
+        return owner;
+    }
+
+    private SpellCardData Spell(int amount, params CardEffect[] effects)
+    {
+        var spell = ScriptableObject.CreateInstance<SpellCardData>();
+        _assets.Add(spell);
+        spell.Values = new List<int> { amount };
+        spell.Specialization = new List<AllHeroClass>();
+        Set(spell, "_effects", new List<CardEffect>(effects));
+        return spell;
+    }
+
+    // Поля SerializeReference, которые на реальных картах заполняются через инспектор.
+    private static void Set(object obj, string field, object value) =>
+        obj.GetType().GetField(field, BindingFlags.NonPublic | BindingFlags.Instance).SetValue(obj, value);
+
+    [Test]
+    public void ShieldReactsOnlyToHealthLossAndCanTriggerAgain()
+    {
+        var effect = new AddShieldEffect();
+        Set(effect, "TargetSelection", TargetSelectionType.Self);
+        var passive = new OnDamageTakenPassive();
+        Set(passive, "_effect", effect);
+        var grant = new AddPassiveEffect();
+        Set(grant, "_passiveTemplate", passive);
+        var spell = Spell(1, grant);
+        Set(spell, "_applyOnSummon", true);
+        _caster.SpellsList = new List<SpellCardData> { spell };
+        new DeckFillSystem(_data).InitializeDeck(_caster);
+        Assert.IsEmpty(_caster.BaseDeck);
+        new CardCastService(_model, null, _ctx.CombatSystem, _ctx.CardPoolPickSystem, _ctx.EventDispatcher,
+            null, _ctx.CritSystem, null).ApplySummonPassives(_caster);
+
+        _ctx.CombatSystem.DealDamage(_caster, 3, _target);
+        Assert.AreEqual(1, _caster.ShieldValue);
+        _ctx.CombatSystem.DealDamage(_caster, 1, _target);
+        Assert.AreEqual(0, _caster.ShieldValue);
+        _ctx.CombatSystem.DealDamage(_caster, 2, _target);
+        Assert.AreEqual(1, _caster.ShieldValue);
+        Assert.AreEqual(7, _caster.HealthValue);
+        _ctx.CombatSystem.DealDamage(_caster, 100, _target);
+        Assert.AreEqual(0, _caster.ShieldValue);
+    }
+
+    [Test]
+    public void PureDamageBypassesArmorAndShieldUntilRemoved()
+    {
+        var passive = new PureDamagePassive();
+        _caster.PassiveEffects.Add(passive);
+        _target.SetShield(2);
+        _target.ArmorValue = 3;
+        _ctx.CombatSystem.DealDamage(_target, 4, _caster);
+        Assert.AreEqual(8, _target.HealthValue);
+        Assert.AreEqual(2, _target.ShieldValue);
+        Assert.AreEqual(3, _target.ArmorValue);
+        _caster.PassiveEffects.Remove(passive);
+        _ctx.CombatSystem.DealDamage(_target, 4, _caster);
+        Assert.AreEqual(8, _target.HealthValue);
+        Assert.AreEqual(1, _target.ArmorValue);
+    }
+
+    [Test]
+    public void RamCountsSelfAndHeroesButExcludesBlockedDamage()
+    {
+        _target.ArmorValue = 1;
+        new DamageAndGainHealthEffect().Execute(_ctx);
+        Assert.AreEqual(15, _caster.MaxHealth);
+        Assert.AreEqual(14, _caster.HealthValue);
+        Assert.AreEqual(12, _target.HealthValue);
+    }
+
+    [Test]
+    public void CriticalShieldCapsOverkillAndProtectsCaster()
+    {
+        _target.HealthValue = 2;
+        _ctx.CardData = Spell(8);
+        new DealDamageEquipShieldEffect().Execute(_ctx);
+        Assert.AreEqual(2, _caster.ShieldValue);
+        Assert.AreEqual(0, _target.ShieldValue);
+    }
+
+    [Test]
+    public void FlameRecalculatesWavesAndCleansUpTemporaryBurning()
+    {
+        _target.HealthValue = 5;
+        var flame = new DragonFlameEffect();
+        _ctx.CardData = Spell(1, flame);
+        flame.Execute(_ctx);
+        Assert.AreEqual(0, _target.HealthValue);
+        Assert.AreEqual(95, _model.EnemyHero.MainHeroEntity().HealthValue);
+        Assert.AreEqual(12, _caster.HealthValue);
+        Assert.IsEmpty(_caster.PassiveEffects.ActivePassives.CurrentValue);
+    }
+
+    [Test]
+    public void FlamePreservesPreviousWatcherAndBonus()
+    {
+        var watcher = new FireDamageBonusWatcher();
+        watcher.AddBonus(2);
+        var bonus = new FireDamageBonus();
+        bonus.AddBonus(3);
+        _caster.PassiveEffects.Add(watcher);
+        _caster.PassiveEffects.Add(bonus);
+        var flame = new DragonFlameEffect();
+        _ctx.CardData = Spell(1, flame);
+        flame.Execute(_ctx);
+        Assert.AreEqual(0, _target.HealthValue);
+        Assert.AreSame(watcher, _caster.PassiveEffects.Find<FireDamageBonusWatcher>());
+        Assert.AreSame(bonus, _caster.PassiveEffects.Find<FireDamageBonus>());
+        Assert.AreEqual(3, bonus.Value.CurrentValue);
+        Assert.AreEqual(2, watcher.Value.CurrentValue);
+    }
+
+    [Test]
+    public void PurgeUsesSourceClassRarityAndSpecificCards()
+    {
+        var a = Spell(1);
+        a.Name = "A";
+        a.Specialization.Add(AllHeroClass.Warrior);
+        a.Rarity = CardRarity.Hidden;
+        var b = Spell(1);
+        b.Name = "B";
+        b.Specialization.Add(AllHeroClass.Warrior);
+        b.Rarity = CardRarity.Common;
+        _target.PassiveEffects.Add(new PureDamagePassive { SourceCard = a });
+        _target.PassiveEffects.Add(new ImmortalPassive { SourceCard = b });
+        _target.PassiveEffects.Add(new CritChanceBuff());
+        var filter = new CardPickFilter
+        {
+            ClassSource = ClassSource.Manual, ManualClass = AllHeroClass.Warrior,
+            RaritySource = RaritySource.Manual, ManualRarities = new List<CardRarity> { CardRarity.Hidden }
+        };
+        var purge = new PurgeEffect();
+        Set(purge, "_sourceFilter", filter);
+        purge.Execute(_ctx);
+        Assert.IsNull(_target.PassiveEffects.Find<PureDamagePassive>());
+        Assert.IsNotNull(_target.PassiveEffects.Find<ImmortalPassive>());
+        filter.SpecificCard = new CardStatsData[] { a, b };
+        purge.Execute(_ctx);
+        Assert.AreEqual(1, _target.PassiveEffects.ActivePassives.CurrentValue.Count);
+    }
+
+    [Test]
+    public void ReactionMayDamageSelfWithoutRecursing()
+    {
+        var damage = new DamageEffect();
+        Set(damage, "TargetSelection", TargetSelectionType.Self);
+        var reaction = new OnDamageTakenPassive();
+        Set(reaction, "_effect", damage);
+        reaction.OnAppliedFromCard(_ctx);
+        _caster.PassiveEffects.Add(reaction);
+        var hit = _ctx.CombatSystem.DealDamageAndMeasure(_caster, 3, _target);
+        Assert.AreEqual(3, hit.LostHealth);
+        Assert.AreEqual(8, _caster.HealthValue);
+    }
+
+    [Test]
+    public void RamDoesNotResurrectCaster()
+    {
+        _caster.HealthValue = 1;
+        new DamageAndGainHealthEffect().Execute(_ctx);
+        Assert.AreEqual(0, _caster.HealthValue);
+        Assert.AreEqual(12, _caster.MaxHealth);
+    }
+
+    [Test]
+    public void BlockedHitDoesNotReplaceShield()
+    {
+        _target.SetShield(3);
+        _caster.SetShield(5);
+        new DealDamageEquipShieldEffect().Execute(_ctx);
+        Assert.AreEqual(5, _caster.ShieldValue);
+        Assert.AreEqual(2, _target.ShieldValue);
+    }
+
+    [Test]
+    public void FlameStopsEvenIfEveryTargetIsImmortal()
+    {
+        foreach (var owner in _model.GetAllEntityOwners())
+        {
+            owner.HealthValue = 1;
+            owner.PassiveEffects.Add(new ImmortalPassive());
+        }
+        var flame = new DragonFlameEffect();
+        _ctx.CardData = Spell(1, flame);
+        flame.Execute(_ctx);
+        Assert.AreEqual(1, _target.HealthValue);
+        Assert.IsNull(_caster.PassiveEffects.Find<FireDamageBonus>());
+        Assert.IsNull(_caster.PassiveEffects.Find<FireDamageBonusWatcher>());
+    }
+
+    [Test]
+    public void EruptionCastsOneWarriorAttackPerBonus()
+    {
+        var attack = Spell(1, new DamageEffect());
+        attack.TargetType = TargetType.AnyTarget;
+        attack.Specialization.Add(AllHeroClass.Warrior);
+        _data.warriorCards.Add(attack);
+        var cast = new CastCardsEffect();
+        Set(cast, "filter", new CardPickFilter
+        {
+            ClassSource = ClassSource.Manual, ManualClass = AllHeroClass.Warrior,
+            CardType = CardTypeFilter.AttackOnly, RaritySource = RaritySource.Any
+        });
+        Set(cast, "_valueSource", new FireBonusValueSource());
+        _ctx.EventDispatcher.Subscribe<DamageDealtInfo>(info =>
+        {
+            if (info.SourceCard != null && !_assets.Contains(info.SourceCard))
+                _assets.Add(info.SourceCard);
+        });
+        cast.Execute(_ctx);
+        Assert.AreEqual(12, _target.HealthValue);
+        var bonus = new FireDamageBonus();
+        bonus.AddBonus(3);
+        _caster.PassiveEffects.Add(bonus);
+        cast.Execute(_ctx);
+        Assert.AreEqual(9, _target.HealthValue);
+        Assert.AreEqual(3, bonus.Value.CurrentValue);
+    }
+}
