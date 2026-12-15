@@ -15,7 +15,7 @@ namespace Feature.PassiveEffect.Script
 
         public override int GetDamageBonus(CardStatsData sourceCard)
         {
-            if (!sourceCard || !sourceCard.Specialization.Contains(AllHeroClass.FireMage)) return 0;
+            if (!CardClassCheck.IsFire(sourceCard)) return 0;
             return base.GetDamageBonus(sourceCard);
         }
 

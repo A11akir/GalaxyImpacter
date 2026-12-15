@@ -43,7 +43,7 @@ namespace Feature.PassiveEffect.Script
             if (!info.SourceCard) return;
 
             // маг огня или комбо маг огня + воин — в обоих случаях в классах карты есть FireMage
-            if (!CardClassCheck.Has(info.SourceCard, AllHeroClass.FireMage)) return;
+            if (!CardClassCheck.IsFire(info.SourceCard)) return;
 
             var bonus = _owner.PassiveEffects.Find<FireDamageBonus>();
 
