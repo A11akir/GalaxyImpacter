@@ -1,5 +1,6 @@
 using Feature.GameSessionData;
 using Feature.PassiveEffect;
+using Feature.PassiveEffect.Script;
 
 namespace Feature.CombatSystem
 {
@@ -33,6 +34,9 @@ namespace Feature.CombatSystem
             CardStatsData sourceCard = null, DamageType type = DamageType.Normal)
         {
             if (target == null || target.HealthValue <= 0 || damage <= 0) return default;
+
+            if (source?.PassiveEffects.Find<PureDamagePassive>() != null)
+                type = DamageType.Pure;
 
             var result = _healthReactionSystem.ApplyDamage(target, damage, type, IsHero(target), source);
             if (result.LostHealth > 0 && !result.Lethal && target.HealthValue > 0)
