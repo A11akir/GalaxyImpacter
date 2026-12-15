@@ -24,6 +24,7 @@ namespace Feature.Battlefield.Script
         private CreateOwnerCardAndHealthEntitySystem _createOwnerSystem;
         private TargetingSystem _targetingSystem;
         private HandViewSwitcher _handViewSwitcher;
+        [Inject] private LazyInject<CardCastService> _castService;
         public BoardManager BoardManager => _boardManager;
 
         [Inject]
@@ -112,6 +113,8 @@ namespace Feature.Battlefield.Script
                 _createOwnerSystem.CreateEntityEnemy(owner, view);
             else
                 _createOwnerSystem.CreateEntityPlayer(owner, view);
+
+            _castService.Value.ApplySummonPassives(owner);
         }
 
         private void OnCardRemoved(MinionCardData card, GameSessionPlayerData playerData)

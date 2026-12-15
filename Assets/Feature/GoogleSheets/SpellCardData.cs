@@ -13,6 +13,9 @@ namespace Feature.GoogleSheets
         [SerializeField] private string _description;
         [SerializeReference] private List<CardEffect.Script.CardEffect> _effects;
         [SerializeReference] private TargetCheck _targetCheck;
+        [Tooltip("Применить пассивную способность при призыве существа и исключить из его колоды.")]
+        [SerializeField] private bool _applyOnSummon;
+        public bool ApplyOnSummon => _applyOnSummon && IsPassive;
 
         
         public List<CardEffect.Script.CardEffect> Effects => _effects;

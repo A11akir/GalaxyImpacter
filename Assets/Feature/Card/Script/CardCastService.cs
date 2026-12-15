@@ -77,27 +77,36 @@ namespace Feature.Card.Script
                 _battlefieldSystem.AddCardInBattlefield(playerData, card);
             }
             else if (card is SpellCardData spell)
-            {
-                var context = new EffectContext
-                {
-                    Caster = owner,
-                    Target = target,
-                    GameSessionModel = _gameSessionModel,
-                    BattlefieldSystem = _battlefieldSystem,
-                    CombatSystem = _combatSystem,
-                    CardData = spell,
-                    CurrentEffectsList = spell.Effects,
-                    CardPoolPickSystem = _cardPoolPickSystem,
-                    TurnEffectQueue = _turnTriggerEffectQueue,
-                    CritSystem = _critSystem,
-                    CostSystem = _costSystem,
-                    EventDispatcher = _eventDispatcher,
-                };
-
-                Feature.CardEffect.Script.CardEffect.ExecuteAll(context, spell.Effects);
-            }
+                ExecuteSpell(spell, owner, target);
 
             _eventDispatcher.Notify(owner, new CardCastInfo { Caster = owner, Card = card });
+        }
+
+        public void ApplySummonPassives(CardAndHealthEntityOwnerData owner)
+        {
+            foreach (var spell in owner.SpellsList)
+                if (spell != null && spell.ApplyOnSummon)
+                    ExecuteSpell(spell, owner, owner);
+        }
+
+        private void ExecuteSpell(SpellCardData spell, CardAndHealthEntityOwnerData owner, CardAndHealthEntityOwnerData target)
+        {
+            var context = new EffectContext
+            {
+                Caster = owner,
+                Target = target,
+                GameSessionModel = _gameSessionModel,
+                BattlefieldSystem = _battlefieldSystem,
+                CombatSystem = _combatSystem,
+                CardData = spell,
+                CurrentEffectsList = spell.Effects,
+                CardPoolPickSystem = _cardPoolPickSystem,
+                TurnEffectQueue = _turnTriggerEffectQueue,
+                CritSystem = _critSystem,
+                CostSystem = _costSystem,
+                EventDispatcher = _eventDispatcher,
+            };
+            Feature.CardEffect.Script.CardEffect.ExecuteAll(context, spell.Effects);
         }
     }
 }
