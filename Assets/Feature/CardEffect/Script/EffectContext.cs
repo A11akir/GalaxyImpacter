@@ -22,6 +22,7 @@ namespace Feature.CardEffect.Script
         public SpellCardData CardData;
         public CardStatsData TargetCard;
         public int ValueIndex;
+        public int CastDepth;
 
         /// <summary>Урон, который сейчас применяется (заполняет DamageTriggerPassive).</summary>
         public int Damage;

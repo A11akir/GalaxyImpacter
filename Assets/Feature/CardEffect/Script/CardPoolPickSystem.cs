@@ -107,6 +107,8 @@ namespace Feature.CardEffect.Script
         {
             CardTypeFilter.SpellOnly  => card is SpellCardData,
             CardTypeFilter.MinionOnly => card is MinionCardData,
+            CardTypeFilter.AttackOnly => card is SpellCardData spell &&
+                spell.Effects != null && spell.Effects.Any(effect => effect is DamageEffect || effect is BarrageRepeatEffect),
             _                         => true
         };
 

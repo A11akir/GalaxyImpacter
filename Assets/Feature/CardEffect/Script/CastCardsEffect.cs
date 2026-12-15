@@ -17,14 +17,30 @@ namespace Feature.CardEffect.Script
     public class CastCardsEffect : CardEffect
     {
         [FormerlySerializedAs("_query")] [SerializeField] private CardPickFilter filter = new();
+        [SerializeField] private bool _useCardValueAsCount;
+        private const int MaxCastDepth = 16;
 
         public override void Execute(EffectContext ctx)
+        {
+            if (ctx.CastDepth >= MaxCastDepth) return;
+            // Снимок до первого каста. Старые карты без источника по-прежнему кастуют один раз.
+            int count = _valueSource != null || _useCardValueAsCount ? GetValue(ctx) : 1;
+            for (int i = 0; i < count && ctx.Caster.HealthValue > 0; i++)
+                CastOne(ctx);
+        }
+
+        private void CastOne(EffectContext ctx)
         {
             var card = ctx.CardPoolPickSystem.PickInstance(filter, ctx);
             if (card == null) return;
 
             if (card is SpellCardData spell)
-                CastSpell(spell, ctx, PickRandomTarget(spell, ctx));
+            {
+                var target = PickRandomTarget(spell, ctx);
+                if (target == null && spell.TargetType != TargetType.All && spell.TargetType != TargetType.BoardPlace)
+                    return;
+                CastSpell(spell, ctx, target);
+            }
             else if (card is MinionCardData)
             {
                 var playerData = ctx.GameSessionModel.GetPlayerDataByOwner(ctx.Caster);
@@ -40,6 +56,11 @@ namespace Feature.CardEffect.Script
                 return null;
 
             var pool = GetTargetsPool(ctx);
+            pool.RemoveAll(t => t == null || t.HealthValue <= 0 ||
+                (spell.TargetCheck != null && !spell.TargetCheck.CanPick(t, ctx.Caster, ctx.GameSessionModel)) ||
+                (spell.TargetType == TargetType.OtherTarget && t == ctx.Caster) ||
+                (spell.TargetType == TargetType.AllyTarget && !ctx.GameSessionModel.AreAllies(t, ctx.Caster)) ||
+                (spell.TargetType == TargetType.EnemyTarget && ctx.GameSessionModel.AreAllies(t, ctx.Caster)));
             return pool.Count == 0 ? null : pool[UnityEngine.Random.Range(0, pool.Count)];
         }
 
@@ -47,6 +68,7 @@ namespace Feature.CardEffect.Script
         {
             var castContext = new EffectContext
             {
+                CastDepth = ctx.CastDepth + 1,
                 Caster = ctx.Caster,
                 Target = target,
                 GameSessionModel = ctx.GameSessionModel,
