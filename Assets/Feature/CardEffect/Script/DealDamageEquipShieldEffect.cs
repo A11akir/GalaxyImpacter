@@ -1,5 +1,4 @@
 using System;
-using UnityEngine;
 
 namespace Feature.CardEffect.Script
 {
@@ -8,19 +7,9 @@ namespace Feature.CardEffect.Script
     {
         public override void Execute(EffectContext context)
         {
-            ResolveAttack(context, out int damage, out var targets);
-
-            foreach (var target in targets)
-            {
-                context.CombatSystem.DealDamage(
-                    target,
-                    damage,
-                    context.Caster,
-                    context.CardData,
-                    _damageType);
-                
-                target.SetShield(damage);
-            }
+            int amount = DealAndSumDamage(context);
+            if (amount > 0 && context.Caster.HealthValue > 0)
+                context.Caster.SetShield(amount);
         }
     }
 }
