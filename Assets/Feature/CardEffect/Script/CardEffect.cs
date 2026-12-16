@@ -31,7 +31,7 @@ namespace Feature.CardEffect.Script
         /// Значение эффекта: из источника, если задан, иначе из велью карты.
         /// </summary>
         protected int GetValue(EffectContext context) =>
-            _valueSource != null ? _valueSource.GetValue(context) : context.Value();
+            _valueSource != null ? _valueSource.GetValue(context) : context.ValueAtOrDefault(context.ValueIndex);
 
         public abstract void Execute(EffectContext context);
 
@@ -41,71 +41,81 @@ namespace Feature.CardEffect.Script
         /// </summary>
         public virtual int ControlledFollowingCount => 0;
 
+        protected virtual int ValueSlotCount => _valueSource == null ? 1 : 0;
+
         /// <summary>
-        /// Выполняет count эффектов, идущих сразу после текущего, передавая каждому
-        /// его собственный ValueIndex (значение из Values по его позиции) и
-        /// восстанавливая исходный ValueIndex после цикла.
+        /// Выполняет следующие эффекты с учётом того, какие из них занимают слот Values.
         /// </summary>
         protected void ExecuteFollowingEffects(EffectContext context, int count)
         {
             var effects = context.CurrentEffectsList;
             if (effects == null) return;
 
-            int savedIndex = context.ValueIndex;
+            int effectIndex = context.EffectIndex;
+            int valueOffset = ValueSlotCount;
 
             for (int offset = 1; offset <= count; offset++)
             {
-                int index = savedIndex + offset;
+                int index = effectIndex + offset;
                 if (index < 0 || index >= effects.Count) break;
 
                 var effect = effects[index];
-                if (effect == null) continue;
-
-                ExecuteInSlot(context, offset, effect.Execute);
+                if (effect != null)
+                    ExecuteInSlot(context, offset, valueOffset, effect.Execute);
+                valueOffset += effect?.ValueSlotCount ?? 1;
             }
         }
 
         /// <summary>
-        /// Выполняет вложенный эффект в его слоте Values и возвращает контекст в исходное
-        /// состояние. Единое правило: контейнер занимает слот N, вложенный эффект —
-        /// N + 1 (offset), следующий за ним — N + 2 и так далее.
+        /// Выполняет вложенный эффект со смещением и восстанавливает контекст.
         /// </summary>
-        protected void ExecuteInSlot(EffectContext context, int offset, Action<EffectContext> body)
+        protected void ExecuteInSlot(EffectContext context, int offset, Action<EffectContext> body) =>
+            ExecuteInSlot(context, offset, offset, body);
+
+        private static void ExecuteInSlot(EffectContext context, int effectOffset, int valueOffset,
+            Action<EffectContext> body)
         {
-            int savedIndex = context.ValueIndex;
+            int savedEffectIndex = context.EffectIndex;
+            int savedValueIndex = context.ValueIndex;
             var savedTarget = context.Target;
             var savedTargetCard = context.TargetCard;
 
-            context.ValueIndex = savedIndex + offset;
+            context.EffectIndex = savedEffectIndex + effectOffset;
+            context.ValueIndex = savedValueIndex + valueOffset;
             try
             {
                 body(context);
             }
             finally
             {
-                context.ValueIndex = savedIndex;
+                context.EffectIndex = savedEffectIndex;
+                context.ValueIndex = savedValueIndex;
                 context.Target = savedTarget;
                 context.TargetCard = savedTargetCard;
             }
         }
 
         /// <summary>
-        /// Единый проход по плоскому списку эффектов. Каждый эффект читает Values по
-        /// своему индексу; эффекты-контейнеры сами выполняют следующие за ними эффекты,
-        /// поэтому ControlledFollowingCount эффектов после контейнера пропускаются.
+        /// Выполняет эффекты по порядку, учитывая слоты Values и эффекты внутри контейнеров.
         /// </summary>
         public static void ExecuteAll(EffectContext context, IReadOnlyList<CardEffect> effects)
         {
             if (effects == null) return;
 
+            int nextEffectIndex = 0;
+            int valueIndex = 0;
             for (int i = 0; i < effects.Count; i++)
             {
                 var effect = effects[i];
-                if (effect == null) continue;
+                if (i >= nextEffectIndex && effect != null)
+                {
+                    context.EffectIndex = i;
+                    context.ValueIndex = valueIndex;
+                    effect.Execute(context);
+                    nextEffectIndex = i + effect.ControlledFollowingCount + 1;
+                }
 
-                context.ValueIndex = i;
-                effect.Execute(context);
-                i += effect.ControlledFollowingCount;
+                valueIndex += effect?.ValueSlotCount ?? 1;
             }
         }
 
@@ -131,8 +141,7 @@ namespace Feature.CardEffect.Script
                 var modifier = _targetModifiers[m];
                 if (modifier == null) continue;
 
-                int offset = m;
-                ExecuteInSlot(ctx, 1 + offset, c =>
+                ExecuteInSlot(ctx, 1 + m, ValueSlotCount + m, c =>
                 {
                     modifier.ReadValue(c);
                     pool = modifier.ModifyTargets(pool, c);

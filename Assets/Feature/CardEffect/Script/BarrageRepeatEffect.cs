@@ -27,6 +27,7 @@ namespace Feature.CardEffect.Script
                     CombatSystem = context.CombatSystem,
                     CardData = context.CardData,
                     CurrentEffectsList = context.CurrentEffectsList,
+                    EffectIndex = context.EffectIndex,
                     ValueIndex = context.ValueIndex,
                     CritSystem = context.CritSystem,
                     CostSystem = context.CostSystem,

@@ -10,7 +10,9 @@ using Feature.Hero;
 using Feature.PassiveEffect;
 using Feature.PassiveEffect.Script;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
+using UnityEngine.TestTools;
 
 public class DragonbornEffectTests
 {
@@ -225,6 +227,37 @@ public class DragonbornEffectTests
         new DealDamageEquipShieldEffect().Execute(_ctx);
         Assert.AreEqual(5, _caster.ShieldValue);
         Assert.AreEqual(2, _target.ShieldValue);
+    }
+
+    [TestCase(0, 12)]
+    [TestCase(1, 9)]
+    [TestCase(2, 6)]
+    public void ShieldStrikeRepeatsSingleDamageValueForEachShieldPoint(int shield, int expectedHealth)
+    {
+        var spell = AssetDatabase.LoadAssetAtPath<SpellCardData>(
+            "Assets/Feature/Card/Resources/Configs/Spells/Molten Ironclad/Удар щита.asset");
+        Assert.IsNotNull(spell);
+        Assert.That(spell.Values, Is.EqualTo(new[] { 3 }));
+        _caster.Chakra = spell.Cost;
+        _caster.SetShield(shield);
+
+        new CardCastService(_model, null, _ctx.CombatSystem, _ctx.CardPoolPickSystem, _ctx.EventDispatcher,
+            null, _ctx.CritSystem, null).Cast(spell, _caster, _target);
+
+        Assert.AreEqual(expectedHealth, _target.HealthValue);
+    }
+
+    [Test]
+    public void MissingDamageValueInRepeatWarnsAndDoesNotInterruptCast()
+    {
+        _ctx.CardData = Spell(1, new RepeatEffect(), new DamageEffect());
+        _ctx.CardData.Name = "Missing damage value";
+        _ctx.CurrentEffectsList = _ctx.CardData.Effects;
+        LogAssert.Expect(LogType.Warning, "[CardEffect] Card 'Missing damage value' has no Values[1]. Using 0.");
+
+        CardEffect.ExecuteAll(_ctx, _ctx.CardData.Effects);
+
+        Assert.AreEqual(12, _target.HealthValue);
     }
 
     [Test]

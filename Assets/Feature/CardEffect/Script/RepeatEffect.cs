@@ -20,7 +20,7 @@ namespace Feature.CardEffect.Script
 
         public override void Execute(EffectContext context)
         {
-            int repeatCount = context.CardData.Values[context.ValueIndex];
+            int repeatCount = GetValue(context);
             if (repeatCount <= 0) return;
 
             var savedUsedTargets = context.UsedTargets;

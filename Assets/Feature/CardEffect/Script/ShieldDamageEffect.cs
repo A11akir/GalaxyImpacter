@@ -9,7 +9,9 @@ namespace Feature.CardEffect.Script
     [Serializable]
     public class ShieldDamageEffect : DamageEffect
     {
+        protected override int ValueSlotCount => 1;
+
         protected override int GetBaseValue(EffectContext context) =>
-            context.Value() + (_valueSource != null ? _valueSource.GetValue(context) : 0);
+            context.ValueAtOrDefault(context.ValueIndex) + (_valueSource != null ? _valueSource.GetValue(context) : 0);
     }
 }

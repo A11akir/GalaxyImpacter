@@ -12,6 +12,7 @@ namespace Feature.PassiveEffect.Script
     {
         [SerializeReference] private CardEffect.Script.CardEffect _effect;
         private EffectContext _origin;
+        private int _effectIndex;
         private int _valueIndex;
         private CardAndHealthEntityOwnerData _owner;
         private bool _executing;
@@ -19,6 +20,7 @@ namespace Feature.PassiveEffect.Script
         public void OnAppliedFromCard(EffectContext context)
         {
             _origin = context;
+            _effectIndex = context.EffectIndex;
             _valueIndex = context.ValueIndex;
         }
 
@@ -37,6 +39,7 @@ namespace Feature.PassiveEffect.Script
                     Caster = _owner,
                     Target = hit.Source,
                     Damage = hit.Amount,
+                    EffectIndex = _effectIndex,
                     ValueIndex = _valueIndex,
                     CardData = _origin.CardData,
                     CurrentEffectsList = _origin.CurrentEffectsList,

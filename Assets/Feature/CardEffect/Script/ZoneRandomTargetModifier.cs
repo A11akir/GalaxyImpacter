@@ -38,9 +38,9 @@ namespace Feature.CardEffect.Script
         {
             var effects = context.CurrentEffectsList;
             if (effects == null) return null;
-            if (context.ValueIndex < 0 || context.ValueIndex >= effects.Count) return null;
+            if (context.EffectIndex < 0 || context.EffectIndex >= effects.Count) return null;
 
-            return effects[context.ValueIndex];
+            return effects[context.EffectIndex];
         }
     }
 }
