@@ -31,7 +31,7 @@ MonoBehaviour:
   - rid: 2948347384806768643
   _targetCheck:
     rid: -2
-  _applyOnSummon: 1
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:
@@ -48,7 +48,7 @@ MonoBehaviour:
           ManualClass: 0
           CardType: 0
           RaritySource: 0
-          ManualRarities:
+          ManualRarities: 
           SpecificCard: []
         _targetModifiers: []
         _valueSource:
