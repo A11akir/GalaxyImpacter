@@ -20,6 +20,21 @@ namespace Feature.ShopGamePlay
             _gameSessionModel = gameSessionModel;
         }
 
+        public List<CardStatsData> GenerateLevelUpOffers()
+        {
+            var deck = _gameSessionModel.PlayerHero.MainHeroEntity().BaseDeck;
+            var cards = deck.Where(card => card != null).ToList();
+            int count = Mathf.Min(OfferedCardsCount, cards.Count);
+
+            for (int i = 0; i < count; i++)
+            {
+                int index = Random.Range(i, cards.Count);
+                (cards[i], cards[index]) = (cards[index], cards[i]);
+            }
+
+            return cards.GetRange(0, count);
+        }
+
         public List<CardStatsData> GenerateCardOffers()
         {
             var allBaseLists = _gameData.GetAllBaseClassCards();

@@ -6,7 +6,8 @@ namespace Feature.ShopGamePlay.Script.ShopWindow
 {
     public class ShopGameplayPresenter
     {
-        private ShopGameplayView _shopGameplayView;
+        private readonly ShopGameplayView _shopGameplayView;
+        private readonly ShopCardOfferSystem _cardOfferSystem;
 
         public event Action<ItemData, ItemShopView> OnItemClicked;
     
@@ -14,9 +15,10 @@ namespace Feature.ShopGamePlay.Script.ShopWindow
 
         private void HandleRefreshRequested() => OnRefreshRequested?.Invoke();
         
-        public ShopGameplayPresenter(ShopGameplayView shopGameplayView)
+        public ShopGameplayPresenter(ShopGameplayView shopGameplayView, ShopCardOfferSystem cardOfferSystem)
         {
             _shopGameplayView = shopGameplayView;
+            _cardOfferSystem = cardOfferSystem;
             InitializeItemViews();
             _shopGameplayView.OnRefreshButtonClicked += HandleRefreshRequested;
         }
@@ -43,6 +45,7 @@ namespace Feature.ShopGamePlay.Script.ShopWindow
 
         public void RefreshViewShop(List<ItemData> gameDataAllItems)
         {
+            _shopGameplayView.LevelUpCards.SetCards(_cardOfferSystem.GenerateLevelUpOffers());
             var itemViews = _shopGameplayView.GetItemViews();
         
             for (int i = 0; i < itemViews.Count && i < gameDataAllItems.Count; i++)

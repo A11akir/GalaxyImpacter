@@ -14,12 +14,12 @@ namespace Feature.ShopGamePlay.Script.ShopWindow
         private readonly GameSessionModel _gameSessionModel;
 
         public BuyCardShopPresenter(
-            CardsShopContainerView containerView,
+            ShopGameplayView shopView,
             ShopCardOfferSystem cardOfferSystem,
             BuyCardShopSystem buyCardSystem,
             GameSessionModel gameSessionModel)
         {
-            _containerView = containerView;
+            _containerView = shopView.BuyCards;
             _cardOfferSystem = cardOfferSystem;
             _buyCardSystem = buyCardSystem;
             _gameSessionModel = gameSessionModel;

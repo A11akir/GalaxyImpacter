@@ -13736,6 +13736,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 479110614}
+  - component: {fileID: 479110615}
   m_Layer: 3
   m_Name: LvlUpCardWindow
   m_TagString: Untagged
@@ -13764,6 +13765,91 @@ RectTransform:
   m_AnchoredPosition: {x: -280, y: 0}
   m_SizeDelta: {x: 440, y: 680}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &479110615
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 479110613}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c93a72b597a4b4f87e989561e8d941f, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  _buyViews:
+  - {fileID: 997680946}
+  - {fileID: 91609779}
+  - {fileID: 1653853446}
+  - {fileID: 1189173524}
+  - {fileID: 833745328}
+  - {fileID: 1947366015}
+--- !u!114 &997680946 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8882923944636594266, guid: be1d97e1e9b7d8d4680543e5a645752b, type: 3}
+  m_PrefabInstance: {fileID: 997680944}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a93326e0fb3743418eec50d69b55a82c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!114 &91609779 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8882923944636594266, guid: be1d97e1e9b7d8d4680543e5a645752b, type: 3}
+  m_PrefabInstance: {fileID: 91609777}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a93326e0fb3743418eec50d69b55a82c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!114 &1653853446 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8882923944636594266, guid: be1d97e1e9b7d8d4680543e5a645752b, type: 3}
+  m_PrefabInstance: {fileID: 1653853444}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a93326e0fb3743418eec50d69b55a82c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!114 &1189173524 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8882923944636594266, guid: be1d97e1e9b7d8d4680543e5a645752b, type: 3}
+  m_PrefabInstance: {fileID: 1189173522}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a93326e0fb3743418eec50d69b55a82c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!114 &833745328 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8882923944636594266, guid: be1d97e1e9b7d8d4680543e5a645752b, type: 3}
+  m_PrefabInstance: {fileID: 833745326}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a93326e0fb3743418eec50d69b55a82c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!114 &1947366015 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8882923944636594266, guid: be1d97e1e9b7d8d4680543e5a645752b, type: 3}
+  m_PrefabInstance: {fileID: 1947366013}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a93326e0fb3743418eec50d69b55a82c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!1 &487080019
 GameObject:
   m_ObjectHideFlags: 0
@@ -23388,6 +23474,8 @@ MonoBehaviour:
   - {fileID: 1735085291}
   - {fileID: 786942354}
   _refreshShopButton: {fileID: 2049443825}
+  _buyCards: {fileID: 814209461}
+  _levelUpCards: {fileID: 479110615}
 --- !u!1 &746323243
 GameObject:
   m_ObjectHideFlags: 0

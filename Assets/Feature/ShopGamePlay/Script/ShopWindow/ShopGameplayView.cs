@@ -15,6 +15,12 @@ namespace Feature.ShopGamePlay.Script.ShopWindow
         [SerializeField] List<ItemShopView> itemsView = new List<ItemShopView>();
 
         [SerializeField] private Button _refreshShopButton;
+        [SerializeField] private CardsShopContainerView _buyCards;
+        [SerializeField] private CardsShopContainerView _levelUpCards;
+
+        public CardsShopContainerView BuyCards => _buyCards;
+        public CardsShopContainerView LevelUpCards => _levelUpCards;
+
         public event System.Action OnRefreshButtonClicked; 
 
         private void HandleRefreshClicked() => OnRefreshButtonClicked?.Invoke();
