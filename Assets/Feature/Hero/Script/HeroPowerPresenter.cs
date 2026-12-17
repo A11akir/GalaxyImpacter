@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Feature.Card.Script;
 using Feature.CardEffect.Script;
 using Feature.GameSessionData;
 using Feature.GoogleSheets;
@@ -193,7 +194,7 @@ namespace Feature.Hero.Script
             if (!view || playerData.HeroPowers == null || index >= playerData.HeroPowers.Count) return;
 
             //если пасивка то не нужно реакция на трату маны или уже использование
-            if (playerData.HeroPowers[index].IsPassive)
+            if (SpellCardRules.IsPassive(playerData.HeroPowers[index]))
             {
                 //убирает крисатл маны и окно использования
                 view.SetPassiveView();

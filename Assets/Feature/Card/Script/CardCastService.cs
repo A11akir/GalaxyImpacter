@@ -85,7 +85,7 @@ namespace Feature.Card.Script
         public void ApplySummonPassives(CardAndHealthEntityOwnerData owner)
         {
             foreach (var spell in owner.SpellsList)
-                if (spell != null && spell.ApplyOnSummon)
+                if (SpellCardRules.ShouldApplyOnSummon(spell))
                     ExecuteSpell(spell, owner, owner);
         }
 

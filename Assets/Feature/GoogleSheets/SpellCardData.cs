@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using Feature.Card.Script;
 using Feature.CardEffect.Script;
 using UnityEngine;
@@ -15,7 +14,7 @@ namespace Feature.GoogleSheets
         [SerializeReference] private TargetCheck _targetCheck;
         [Tooltip("Применить пассивную способность при призыве существа и исключить из его колоды.")]
         [SerializeField] private bool _applyOnSummon;
-        public bool ApplyOnSummon => _applyOnSummon && IsPassive;
+        public bool ApplyOnSummon => _applyOnSummon;
 
         
         public List<CardEffect.Script.CardEffect> Effects => _effects;
@@ -24,8 +23,5 @@ namespace Feature.GoogleSheets
         public TargetCheck TargetCheck => _targetCheck;
         public string Type { get; set; }
         public string MinionNameOwner { get; set; }
-
-        public bool IsPassive => _effects != null && _effects.Count > 0 &&
-                                 _effects.TrueForAll(e => e is AddPassiveEffect);
     }
 }

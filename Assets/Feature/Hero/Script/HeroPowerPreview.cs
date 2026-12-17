@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Feature.Card.Script;
 using Feature.CardEffect.Script;
 using Feature.Common;
 using Feature.GoogleSheets;
@@ -44,7 +45,7 @@ namespace Feature.Hero.Script
             foreach (var sprite in iconHeroPower)
                 sprite.sprite = spell.IconImage;
 
-            if (spell.IsPassive)
+            if (SpellCardRules.IsPassive(spell))
                 SetPassiveView();
         }
 

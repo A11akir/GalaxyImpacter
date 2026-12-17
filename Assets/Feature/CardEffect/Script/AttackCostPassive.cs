@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using Feature.Card.Script;
 using Feature.GameSessionData;
-using Feature.GoogleSheets;
 using Feature.PassiveEffect.Script;
 using R3;
 
@@ -47,14 +45,11 @@ namespace Feature.CardEffect.Script
         {
             foreach (var card in cards)
             {
-                if (card == null || !DealsDamage(card)) continue;
+                if (!SpellCardRules.IsAttack(card)) continue;
 
                 _costSystem.SetDiscount(card, this, _discount);
             }
         }
-
-        private static bool DealsDamage(CardStatsData card) =>
-            card is SpellCardData spell && spell.Effects.Any(e => e is DamageEffect);
 
         public override PassiveEffectBase Clone()
         {

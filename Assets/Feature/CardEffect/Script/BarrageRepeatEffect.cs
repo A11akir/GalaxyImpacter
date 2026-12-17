@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Feature.CardEffect.Script
 {
     [Serializable]
-    public class BarrageRepeatEffect : CardEffect
+    public class BarrageRepeatEffect : CardEffect, IDamageEffect
     {
         public override void Execute(EffectContext context)
         {

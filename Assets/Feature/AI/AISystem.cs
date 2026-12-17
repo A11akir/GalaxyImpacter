@@ -106,7 +106,7 @@ namespace Feature.AI
             for (int i = 0; i < heroPowers.Count; i++)
             {
                 var heroPower = heroPowers[i];
-                if (heroPower.IsPassive) continue; // пассивные не кастуются вручную
+                if (SpellCardRules.IsPassive(heroPower)) continue; // пассивные не кастуются вручную
 
                 if (!CanUseHeroPower(aiPlayer, heroPower, i)) continue;
 

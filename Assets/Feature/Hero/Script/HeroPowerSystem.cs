@@ -58,7 +58,7 @@ namespace Feature.Hero.Script
             };
         }
         public bool CanCast(int index) =>
-            !_heroPowers[index].IsPassive &&
+            !SpellCardRules.IsPassive(_heroPowers[index]) &&
             !_playerData.HeroPowerUsage.IsUsed(index) &&
             _owner.Chakra >= _heroPowers[index].Cost;
         

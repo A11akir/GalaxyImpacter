@@ -69,7 +69,7 @@ namespace Feature.Card.Script
 
         private List<CardStatsData> BuildMinionDeck(CardAndHealthEntityOwnerData hero)
         {
-            var source = hero.SpellsList.Where(spell => spell != null && !spell.ApplyOnSummon)
+            var source = hero.SpellsList.Where(spell => spell != null && !SpellCardRules.ShouldApplyOnSummon(spell))
                 .Cast<CardStatsData>().ToList();
             
             for (int i = source.Count - 1; i > 0; i--)

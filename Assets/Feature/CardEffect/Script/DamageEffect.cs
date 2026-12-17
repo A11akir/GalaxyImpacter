@@ -8,7 +8,7 @@ using UnityEngine;
 namespace Feature.CardEffect.Script
 {
     [Serializable]
-    public class DamageEffect : CardEffect
+    public class DamageEffect : CardEffect, IDamageEffect
     {
         [SerializeField] protected DamageType _damageType = DamageType.Normal;
 
