@@ -1,18 +1,14 @@
 using System;
-using UnityEngine;
+using Feature.GameSessionData;
 
 namespace Feature.CardEffect.Script
 {
     [Serializable]
-    public class DrawCardsEffect : CardEffect
+    public class DrawCardsEffect : AddCardsToHandEffect
     {
-        public override void Execute(EffectContext context)
-        {
-            for (int i = 0; i < context.CardData.Values[context.ValueIndex]; i++)
-            {
-                context.Caster.DrawCardFromDeck();
-            }
-                
-        }
+        public DrawCardsEffect() => TargetSelection = TargetSelectionType.Self;
+
+        protected override CardStatsData GetCard(EffectContext context, CardAndHealthEntityOwnerData target) =>
+            target.TakeTopCard();
     }
 }

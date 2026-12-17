@@ -172,6 +172,12 @@ namespace Feature.GameSessionData
         
         public void DrawCardFromDeck()
         {
+            var card = TakeTopCard();
+            if (card != null) AddCardToHand(card, CountCardsInHand);
+        }
+
+        public CardStatsData TakeTopCard()
+        {
             if (_cardsInDeck.Value.Count == 0)
             {
                 RefillDeckFromBase();
@@ -179,16 +185,14 @@ namespace Feature.GameSessionData
     
             if (_cardsInDeck.Value.Count == 0)
             {
-                return;
+                return null;
             }
 
             var deckList = new List<CardStatsData>(_cardsInDeck.Value);
             var drawnCard = deckList[0];
             deckList.RemoveAt(0);
             _cardsInDeck.Value = deckList;
-
-
-            AddCardToHand(drawnCard, CountCardsInHand);
+            return drawnCard;
         }
 
         public void DiscardHand()
