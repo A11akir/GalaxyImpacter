@@ -63,7 +63,7 @@ namespace Feature.Card.Script
             {
                 _description.gameObject.SetActive(true);
                 _spellCardWindow.SetActive(true);
-                _description.text = spell.Description;
+                _description.text = CardDescriptionSystem.GetDescription(spell);
                 _iconSpell.sprite = spell.IconImage;
             }
 

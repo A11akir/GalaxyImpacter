@@ -20,9 +20,6 @@ namespace Feature.Hero.Script
         [SerializeField] private List<Image> iconHeroPower;
         [SerializeField] protected List<GameObject> _costFrame;
 
-        
-        private string _baseDescription;
-
         public void OnPointerEnter(PointerEventData eventData)
         {
             heroPowerDescriptionWindow.SetActive(true);
@@ -39,8 +36,7 @@ namespace Feature.Hero.Script
             nameHeroPower.text = spell.Name;
             SetCost(spell.Cost);
 
-            _baseDescription = spell.Description;
-            descriptionHeroPower.text = _baseDescription;
+            descriptionHeroPower.text = CardDescriptionSystem.GetDescription(spell);
             
             foreach (var sprite in iconHeroPower)
                 sprite.sprite = spell.IconImage;

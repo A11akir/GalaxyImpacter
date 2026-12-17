@@ -1,4 +1,5 @@
 using System;
+using Feature.Card.Script;
 using Feature.GameSessionData;
 using Feature.GoogleSheets;
 using UnityEngine;
@@ -26,7 +27,7 @@ namespace Feature.PassiveEffect.Script
         public virtual string GetDescription(int value)
         {
             if (UseSourceCardAsDescription && SourceCard != null)
-                return string.Format(SourceCard.Description, value);
+                return string.Format(CardDescriptionSystem.GetDescription(SourceCard), value);
 
             return Config ? string.Format(Config.Description, value) : "";
         }
