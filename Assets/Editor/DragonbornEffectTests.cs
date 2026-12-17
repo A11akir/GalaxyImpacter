@@ -229,6 +229,40 @@ public class DragonbornEffectTests
         Assert.AreEqual(2, _target.ShieldValue);
     }
 
+    [Test]
+    public void ObsidianDefenseBurnsAndBlocksDamageUntilTurnEnd()
+    {
+        var template = AssetDatabase.LoadAssetAtPath<SpellCardData>(
+            "Assets/Feature/Card/Resources/Configs/Spells/Vulcan Imperator/Обсидиановая защита.asset");
+        Assert.IsNotNull(template);
+        var spell = Object.Instantiate(template);
+        _assets.Add(spell);
+        spell.SourceId = spell.id;
+        _caster.SetBaseDeck(new List<CardStatsData> { spell });
+        _caster.Chakra = spell.Cost;
+        _caster.SetShield(1);
+        _caster.ArmorValue = 2;
+
+        new CardCastService(_model, null, _ctx.CombatSystem, _ctx.CardPoolPickSystem, _ctx.EventDispatcher,
+            null, _ctx.CritSystem, null).Cast(spell, _caster, null);
+
+        Assert.IsEmpty(_caster.BaseDeck);
+        Assert.IsNotNull(_caster.PassiveEffects.Find<DamageImmunityPassive>());
+        foreach (var type in new[] { DamageType.Normal, DamageType.Pure, DamageType.Deadly })
+        {
+            var hit = _ctx.CombatSystem.DealDamageAndMeasure(_caster, 5, _target, type: type);
+            Assert.AreEqual(0, hit.LostHealth, type.ToString());
+            Assert.IsFalse(hit.Lethal, type.ToString());
+        }
+        Assert.AreEqual(12, _caster.HealthValue);
+        Assert.AreEqual(1, _caster.ShieldValue);
+        Assert.AreEqual(2, _caster.ArmorValue);
+
+        _caster.PassiveEffects.CleanupExpiredPassives();
+        Assert.IsNull(_caster.PassiveEffects.Find<DamageImmunityPassive>());
+        Assert.AreEqual(5, _ctx.CombatSystem.DealDamageAndMeasure(_caster, 5, _target, type: DamageType.Pure).LostHealth);
+    }
+
     [TestCase(0, 12)]
     [TestCase(1, 9)]
     [TestCase(2, 6)]

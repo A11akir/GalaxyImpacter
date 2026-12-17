@@ -16,6 +16,9 @@ namespace Feature.CombatSystem
 
         public (int LostHealth, bool Lethal) ApplyDamage(CardAndHealthEntityOwnerData target, int damage, DamageType type, bool targetIsHero, CardAndHealthEntityOwnerData source)
         {
+            if (target.PassiveEffects.Find<DamageImmunityPassive>() != null)
+                return default;
+
             // Свои атаки: щит полностью гасит урон и не тратит прочность,
             // если у цели SelfInvincibleShieldPassive.
             bool selfHit = source == target;
