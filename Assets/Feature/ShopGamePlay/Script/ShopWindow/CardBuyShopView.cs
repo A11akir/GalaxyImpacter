@@ -14,6 +14,11 @@ namespace Feature.ShopGamePlay.Script.ShopWindow
         private Transform _nativeContainerForDescription;
 
         private CardStatsData _cardData;
+        private Tween _animation;
+        private Transform _card;
+        private Vector3 _restScale;
+        private Quaternion _restRotation;
+        private Vector3 _restPosition;
         public System.Action<CardStatsData, CardBuyShopView> OnCardClicked;
 
 
@@ -28,6 +33,7 @@ namespace Feature.ShopGamePlay.Script.ShopWindow
 
         public void SetView(CardStatsData cardData)
         {
+            StopAnimation();
             _cardData = cardData;
             _handCardView.SetDataView(cardData);
         
@@ -62,6 +68,7 @@ namespace Feature.ShopGamePlay.Script.ShopWindow
 
         private void OnDisable()
         {
+            StopAnimation();
             if (_descriptionWindow != null && _nativeContainerForDescription != null)
             {
                 _descriptionWindow.transform.SetParent(_nativeContainerForDescription);
@@ -71,38 +78,52 @@ namespace Feature.ShopGamePlay.Script.ShopWindow
 
         public void PlayPurchaseAnimation()
         {
-            var iconTransform = _handCardView.transform;
-            var originalScale = iconTransform.localScale;
-
-            iconTransform.DOKill();
-            iconTransform.localScale = originalScale;
-            iconTransform.localRotation = Quaternion.identity;
-
+            var card = BeginAnimation();
             var sequence = DOTween.Sequence();
-            sequence.Append(iconTransform.DOScale(originalScale * 1.2f, 0.15f));
-            sequence.Append(iconTransform.DOScale(originalScale * 0.9f, 0.1f));
-            sequence.Append(iconTransform.DOScale(originalScale, 0.1f));
-            sequence.Join(iconTransform.DORotate(new Vector3(0, 0, 10f), 0.2f).SetLoops(2, LoopType.Yoyo));
-            sequence.OnComplete(() =>
-            {
-                iconTransform.localScale = originalScale;
-                iconTransform.localRotation = Quaternion.identity;
-            });
-            sequence.Play();
+            sequence.Append(card.DOScale(_restScale * 1.2f, 0.15f));
+            sequence.Append(card.DOScale(_restScale * 0.9f, 0.1f));
+            sequence.Append(card.DOScale(_restScale, 0.1f));
+            var tilt = _restRotation * Quaternion.Euler(0, 0, 10f);
+            sequence.Join(card.DOLocalRotateQuaternion(tilt, 0.2f).SetLoops(2, LoopType.Yoyo));
+            _animation = sequence.SetAutoKill(true).OnComplete(RestoreCard).Play();
         }
 
         public void PlayCannotAffordAnimation()
         {
-            var iconTransform = _handCardView.transform;
-    
-            // Убиваем предыдущую анимацию и сбрасываем transform
-            iconTransform.DOKill();
-            iconTransform.localScale = Vector3.one;
-            iconTransform.localRotation = Quaternion.identity;
-    
-            var sequence = DOTween.Sequence();
-            sequence.Append(iconTransform.DOShakePosition(0.3f, strength: 10f, vibrato: 20));
-            sequence.Play();
+            var card = BeginAnimation();
+            _animation = card.DOShakePosition(0.3f, strength: 10f, vibrato: 20)
+                .SetAutoKill(true).OnComplete(RestoreCard).Play();
+        }
+
+        private Transform BeginAnimation()
+        {
+            if (!_card)
+            {
+                _card = _handCardView.transform;
+                _restScale = _card.localScale;
+                _restRotation = _card.localRotation;
+                _restPosition = _card.localPosition;
+            }
+
+            StopAnimation();
+            return _card;
+        }
+
+        private void StopAnimation()
+        {
+            if (_animation == null) return;
+            _animation.Kill();
+            RestoreCard();
+        }
+
+        private void RestoreCard()
+        {
+            _animation = null;
+            if (!_card) return;
+
+            _card.localScale = _restScale;
+            _card.localRotation = _restRotation;
+            _card.localPosition = _restPosition;
         }
 
         private void AdjustPositionIfOutOfBounds()
