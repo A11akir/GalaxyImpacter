@@ -31,6 +31,17 @@ namespace Feature.Card.Script
         [SerializeField] private GameObject anomalousSprite;
         [SerializeField] private GameObject primordialSprite;
 
+        private CardLevelView _spellLevel;
+        private CardLevelView _minionLevel;
+
+        public void SetCardName(CardStatsData card, int level)
+        {
+            if (card is MinionCardData)
+                (_minionLevel ??= new CardLevelView(_nameMinion)).SetName(card.Name, level);
+            else if (card is SpellCardData)
+                (_spellLevel ??= new CardLevelView(_nameSpell)).SetName(card.Name, level);
+        }
+
         public virtual void SetDataView(CardStatsData cardStatsData)
         {
             if (_cardBack) _cardBack.SetActive(false);
@@ -43,7 +54,6 @@ namespace Feature.Card.Script
 
             if (cardStatsData is MinionCardData minion)
             {
-                _nameMinion.text = cardStatsData.Name;
                 _healthContainer.SetActive(true);
                 _heroCardWindow.SetActive(true);
                 _health.text = minion.Health.ToString();
@@ -51,13 +61,13 @@ namespace Feature.Card.Script
             }
             else if (cardStatsData is SpellCardData spell)
             {
-                _nameSpell.text = cardStatsData.Name;
                 _description.gameObject.SetActive(true);
                 _spellCardWindow.SetActive(true);
                 _description.text = spell.Description;
                 _iconSpell.sprite = spell.IconImage;
             }
 
+            SetCardName(cardStatsData, cardStatsData.Level);
             SetCost(cardStatsData.Cost);
 
             SetRaritySprite(cardStatsData.Rarity);
@@ -74,8 +84,8 @@ namespace Feature.Card.Script
         }
         public void ClearData()
         {
-            _nameSpell.text = "";
-            _nameMinion.text = "";
+            (_spellLevel ??= new CardLevelView(_nameSpell)).SetName("", 0);
+            (_minionLevel ??= new CardLevelView(_nameMinion)).SetName("", 0);
             _health.text = "";
             _cost.text = "";
             _description.text = "";

@@ -150,6 +150,8 @@ namespace Feature.EntryPoint.Script
             Container.Bind<ShopGameplayView>().FromComponentInHierarchy().AsSingle();
             Container.Bind<ShopCardOfferSystem>().AsSingle();
             Container.Bind<BuyCardShopSystem>().AsSingle();
+            Container.Bind<LevelUpCardShopSystem>().AsSingle();
+            Container.Bind<LevelUpCardShopPresenter>().AsSingle();
             
             
             // Items (предметы)

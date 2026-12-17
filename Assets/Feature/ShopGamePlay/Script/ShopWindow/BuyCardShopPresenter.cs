@@ -1,8 +1,4 @@
-using System.Collections.Generic;
-using Feature.Card.Script;
-using Feature.GameSessionData;
-using Feature.GoogleSheets;
-using UnityEngine;
+using Feature.ShopGamePlay.Script.Currency;
 
 namespace Feature.ShopGamePlay.Script.ShopWindow
 {
@@ -11,18 +7,18 @@ namespace Feature.ShopGamePlay.Script.ShopWindow
         private readonly CardsShopContainerView _containerView;
         private readonly ShopCardOfferSystem _cardOfferSystem;
         private readonly BuyCardShopSystem _buyCardSystem;
-        private readonly GameSessionModel _gameSessionModel;
+        private readonly CurrencyManagerSystem _currency;
 
         public BuyCardShopPresenter(
             ShopGameplayView shopView,
             ShopCardOfferSystem cardOfferSystem,
             BuyCardShopSystem buyCardSystem,
-            GameSessionModel gameSessionModel)
+            CurrencyManagerSystem currency)
         {
             _containerView = shopView.BuyCards;
             _cardOfferSystem = cardOfferSystem;
             _buyCardSystem = buyCardSystem;
-            _gameSessionModel = gameSessionModel;
+            _currency = currency;
 
             foreach (var buyView in _containerView.GetBuyViews())
                 buyView.OnCardClicked += HandleCardClicked;
@@ -36,15 +32,12 @@ namespace Feature.ShopGamePlay.Script.ShopWindow
 
         private void HandleCardClicked(CardStatsData card, CardBuyShopView clickedView)
         {
-            var playerData = _gameSessionModel.PlayerHero;
-
-            if (playerData.Currency < card.Cost)
+            if (!_currency.TrySpend(card.Cost))
             {
                 clickedView.PlayCannotAffordAnimation();
                 return;
             }
 
-            playerData.Currency -= card.Cost;
             _buyCardSystem.BuyCard(card);
             clickedView.PlayPurchaseAnimation();
         }

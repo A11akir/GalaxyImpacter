@@ -1,4 +1,5 @@
 using DG.Tweening;
+using TMPro;
 using Feature.Card.Script;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -8,6 +9,9 @@ namespace Feature.ShopGamePlay.Script.ShopWindow
     public class CardBuyShopView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
     {
         [SerializeField] private HandCardView _handCardView;
+        [SerializeField] private TextMeshProUGUI _priceText;
+
+        public void SetLevel(int level) => _handCardView.SetCardName(_cardData, level);
 
         [SerializeField] private GameObject _descriptionWindow;
         [SerializeField] private Transform _containerForDescription;
@@ -36,6 +40,7 @@ namespace Feature.ShopGamePlay.Script.ShopWindow
             StopAnimation();
             _cardData = cardData;
             _handCardView.SetDataView(cardData);
+            _priceText.text = cardData.Cost.ToString();
         
             if (_descriptionWindow && _nativeContainerForDescription)
             {

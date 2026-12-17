@@ -26,6 +26,15 @@ namespace Feature.ShopGamePlay.Script.Currency
             NewTurnUpdate();
         }
 
+        public bool TrySpend(int amount)
+        {
+            var player = _gameSessionModel.PlayerHero;
+            if (amount < 0 || player.Currency < amount) return false;
+
+            player.Currency -= amount;
+            return true;
+        }
+
         public void NewTurnUpdate()
         {
             AddCurrency(_gameSessionModel.PlayerHero, 15);
