@@ -122,6 +122,8 @@ Fight phase: IsPreparePhase = false — можно таргетить всех
 SpellCardData — заклинание (Description, Values, TargetType, MinionNameOwner)
 MinionCardData : SpellCardData — существо (Health, Chakra, HandCardCount, SpellsList)
 
+Классы данных карт хранят поля, настройки и простые свойства доступа. Классификацию карт, проверки с перебором эффектов и другие игровые правила размещай в системах. Для атак, пассивных карт и пассивок при призыве используй SpellCardRules.
+
 CardRarity
 csharpCommon = 0, Hidden = 1, Anomalous = 2, Primordial = 3, None = 4
 Конвертация строки → enum через CardRarityConverter.FromString(string)
