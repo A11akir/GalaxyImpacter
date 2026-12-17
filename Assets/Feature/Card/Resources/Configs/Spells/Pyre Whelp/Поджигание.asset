@@ -17,7 +17,7 @@ MonoBehaviour:
   _iconImage: {fileID: 0}
   _specialization: 
   _level: 0
-  targetType: 0
+  targetType: 5
   _inCollection: 0
   _baseCost: 3
   _passiveCardEffects: []
@@ -27,7 +27,9 @@ MonoBehaviour:
   _description: "\u041F\u0440\u0438\u043C\u0435\u043D\u044F\u0435\u0442 \u0441\u043B\u0443\u0447\u0430\u0439\u043D\u043E\u0435
     \u0437\u0430\u043A\u043B\u0438\u043D\u0430\u043D\u0438\u0435 \u043E\u0433\u043D\u044F
     \u043A \u0441\u0435\u0431\u0435 \u0438 \u0446\u0435\u043B\u0438."
-  _effects: []
+  _effects:
+  - rid: 4321123456789012341
+  - rid: 4321123456789012342
   _targetCheck:
     rid: -2
   references:
@@ -35,3 +37,35 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
+    - rid: 4321123456789012341
+      type: {class: CastCardsEffect, ns: Feature.CardEffect.Script, asm: Assembly-CSharp}
+      data:
+        TargetSelection: 1
+        RandomSingleTarget: 0
+        _targetModifiers: []
+        _valueSource:
+          rid: -2
+        filter:
+          ClassSource: 2
+          ManualClass: 5
+          CardType: 4
+          RaritySource: 2
+          ManualRarities:
+          SpecificCard: []
+        _useCardValueAsCount: 0
+    - rid: 4321123456789012342
+      type: {class: CastCardsEffect, ns: Feature.CardEffect.Script, asm: Assembly-CSharp}
+      data:
+        TargetSelection: 0
+        RandomSingleTarget: 0
+        _targetModifiers: []
+        _valueSource:
+          rid: -2
+        filter:
+          ClassSource: 2
+          ManualClass: 5
+          CardType: 4
+          RaritySource: 2
+          ManualRarities:
+          SpecificCard: []
+        _useCardValueAsCount: 0

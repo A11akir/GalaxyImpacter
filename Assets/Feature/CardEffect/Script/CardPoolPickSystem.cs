@@ -86,8 +86,10 @@ namespace Feature.CardEffect.Script
             var heroClass = ResolveClass(filter, ctx);
             var allowedRarities = ResolveRarities(filter, ctx, heroClass);
 
-            return _gameData.GetCardsByClass(heroClass)
-                .Where(card => allowedRarities.Contains(card.Rarity));
+            var cards = filter.ClassSource == ClassSource.BySpecialization
+                ? _gameData.allCards
+                : _gameData.GetCardsByClass(heroClass);
+            return cards.Where(card => card != null && allowedRarities.Contains(card.Rarity));
         }
 
         #endregion
@@ -96,7 +98,7 @@ namespace Feature.CardEffect.Script
 
         private AllHeroClass ResolveClass(CardPickFilter filter, EffectContext ctx)
         {
-            if (filter.ClassSource == ClassSource.Manual)
+            if (filter.ClassSource is ClassSource.Manual or ClassSource.BySpecialization)
                 return filter.ManualClass;
 
             return ctx.GameSessionModel.GetPlayerDataByOwner(ctx.Caster)?.HeroClassData.MainClass
@@ -108,6 +110,9 @@ namespace Feature.CardEffect.Script
             CardTypeFilter.SpellOnly  => card is SpellCardData,
             CardTypeFilter.MinionOnly => card is MinionCardData,
             CardTypeFilter.AttackOnly => SpellCardRules.IsAttack(card),
+            CardTypeFilter.TargetedSpellOnly => card is SpellCardData spell &&
+                spell.TargetType != TargetType.All && spell.TargetType != TargetType.BoardPlace &&
+                spell.Effects is { Count: > 0 },
             _                         => true
         };
 

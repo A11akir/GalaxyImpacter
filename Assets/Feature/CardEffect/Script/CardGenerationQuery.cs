@@ -7,12 +7,12 @@ namespace Feature.CardEffect.Script
 {
     public enum ClassSource
     {
-        FromCasterClass, Manual
+        FromCasterClass, Manual, BySpecialization
     }
 
     public enum CardTypeFilter
     {
-        Any, SpellOnly, MinionOnly, AttackOnly
+        Any, SpellOnly, MinionOnly, AttackOnly, TargetedSpellOnly
     }
 
     public enum RaritySource
