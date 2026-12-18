@@ -24,10 +24,11 @@ MonoBehaviour:
   id: 95d4e6d4-27af-4330-a3f9-0c0ef97de51b
   Origin: 0
   _values: 0200000002000000
-  _description: Deals 2 damage. Adds 2 moisture. Zone 3
+  _description: Deals {v1} damage. Adds {v2} moisture. Zone 3
   _effects: []
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:

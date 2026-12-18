@@ -27,11 +27,12 @@ MonoBehaviour:
   _description: "\u0415\u0441\u043B\u0438 \u043D\u0430 \u044D\u0442\u043E\u043C \u0445\u043E\u0434\u0443
     \u0441\u0443\u0449\u0435\u0441\u0442\u0432\u043E \u0432\u044B\u0436\u0438\u0432\u0430\u0435\u0442
     \u0448\u0430\u043D\u0441 \u0438 \u0443\u0440\u043E\u043D \u043A\u0440\u0438\u0442\u0430
-    \u0432\u043E\u0437\u0440\u0430\u0441\u0442\u0430\u0435\u0442 \u043D\u0430 15%"
+    \u0432\u043E\u0437\u0440\u0430\u0441\u0442\u0430\u0435\u0442 \u043D\u0430 {v1}%"
   _effects:
   - rid: 4483225065585115173
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:
@@ -42,6 +43,14 @@ MonoBehaviour:
       data:
         TargetSelection: 1
         RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers: []
         _valueSource:
           rid: -2
@@ -57,11 +66,20 @@ MonoBehaviour:
         Effects:
         - rid: 4483225065585115175
         - rid: 4483225065585115177
+        _triggerOnApply: 0
     - rid: 4483225065585115175
       type: {class: AddPassiveEffect, ns: Feature.CardEffect.Script, asm: Assembly-CSharp}
       data:
         TargetSelection: 1
         RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers: []
         _valueSource:
           rid: -2
@@ -80,6 +98,14 @@ MonoBehaviour:
       data:
         TargetSelection: 1
         RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers: []
         _valueSource:
           rid: -2

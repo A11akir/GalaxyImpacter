@@ -24,10 +24,11 @@ MonoBehaviour:
   id: e5e3dad3-a4fb-475d-befa-2fe4036e3114
   Origin: 0
   _values: 01000000
-  _description: All creatures receive 1 moisture.
+  _description: All creatures receive {v1} moisture.
   _effects: []
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:

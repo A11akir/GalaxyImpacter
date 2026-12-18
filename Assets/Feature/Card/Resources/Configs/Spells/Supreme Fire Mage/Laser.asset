@@ -24,12 +24,13 @@ MonoBehaviour:
   id: 4b6dd3b3-8e6e-4b6e-8d7f-ea4b43a9d1c4
   Origin: 0
   _values: 0300000003000000
-  _description: Take 3 pure damage and enemy hero.
+  _description: Take {v1} pure damage and enemy hero.
   _effects:
   - rid: 5245221698659680256
   - rid: 5245221698659680257
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:
@@ -40,6 +41,14 @@ MonoBehaviour:
       data:
         TargetSelection: 0
         RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers: []
         _valueSource:
           rid: -2
@@ -49,6 +58,14 @@ MonoBehaviour:
       data:
         TargetSelection: 4
         RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers: []
         _valueSource:
           rid: -2

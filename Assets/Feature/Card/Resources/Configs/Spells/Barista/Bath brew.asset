@@ -24,10 +24,11 @@ MonoBehaviour:
   id: f607eb5f-8759-4aff-897b-93d3a86b3e74
   Origin: 0
   _values: 02000000
-  _description: Next turn, the target has 2 more chakra.
+  _description: Next turn, the target has {v1} more chakra.
   _effects: []
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:

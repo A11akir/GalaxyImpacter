@@ -24,10 +24,11 @@ MonoBehaviour:
   id: 703f615d-56dc-4483-aff1-39f14b76ebd9
   Origin: 0
   _values: 00000000
-  _description: You get force-deck Poseidon's Herald.
+  _description: You get force-deck Poseidon's Herald{v1:+}.
   _effects: []
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:

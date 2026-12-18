@@ -24,11 +24,12 @@ MonoBehaviour:
   id: e21d0535-0006-4a8f-8d0f-87b4b4671bf8
   Origin: 0
   _values: 01000000
-  _description: Take 1 damage all enemies
+  _description: Take {v1} damage all enemies
   _effects:
   - rid: 5943948251302461444
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:
@@ -39,6 +40,14 @@ MonoBehaviour:
       data:
         TargetSelection: 8
         RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers: []
         _valueSource:
           rid: -2

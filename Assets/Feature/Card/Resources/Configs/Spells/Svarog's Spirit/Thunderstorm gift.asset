@@ -24,11 +24,12 @@ MonoBehaviour:
   id: 34c52793-bc32-4252-9d7c-ff3e512eee53
   Origin: 0
   _values: 010000000100000000000000
-  _description: Give 1 lightning temporary spell, it is cost 1 less.
+  _description: Give {v1} lightning temporary spell{v3:+}, it is cost {v2} less.
   _effects:
   - rid: 5245221654683451396
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:
@@ -39,9 +40,18 @@ MonoBehaviour:
       data:
         TargetSelection: 1
         RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers: []
         _valueSource:
           rid: -2
+        _modifiers: []
         filter:
           ClassSource: 1
           ManualClass: 11
@@ -50,4 +60,3 @@ MonoBehaviour:
           ManualRarities: 
           SpecificCard:
           - {fileID: 0}
-        _modifiers: []

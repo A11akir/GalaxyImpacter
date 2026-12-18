@@ -24,11 +24,12 @@ MonoBehaviour:
   id: f0663fea-87fb-4e50-b5a8-0f8891194dd1
   Origin: 0
   _values: 0200000005000000
-  _description: "\u041D\u0430\u043D\u043E\u0441\u0438\u0442 2 \u0443\u0440\u043E\u043D\u0430
-    5 \u0440\u0430\u0437."
+  _description: "\u041D\u0430\u043D\u043E\u0441\u0438\u0442 {v1} \u0443\u0440\u043E\u043D\u0430
+    {v2} \u0440\u0430\u0437."
   _effects: []
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:

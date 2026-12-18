@@ -26,12 +26,13 @@ MonoBehaviour:
   id: e890e1a6-4885-4f08-9cb6-9e48a05e844e
   Origin: 0
   _values: 0300000002000000
-  _description: "\u041D\u0430\u043D\u043E\u0441\u0438\u0442 3 \u0443\u0440\u043E\u043D\u0430,
+  _description: "\u041D\u0430\u043D\u043E\u0441\u0438\u0442 {v1} \u0443\u0440\u043E\u043D\u0430,
     \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0435\u0435 \u0437\u0430\u043A\u043B\u0438\u0430\u043D\u0438\u0435
-    \u0441\u0442\u043E\u0438\u0442 \u043D\u0430 2 \u043C\u0435\u043D\u044C\u0448\u0435."
+    \u0441\u0442\u043E\u0438\u0442 \u043D\u0430 {v2} \u043C\u0435\u043D\u044C\u0448\u0435."
   _effects: []
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:

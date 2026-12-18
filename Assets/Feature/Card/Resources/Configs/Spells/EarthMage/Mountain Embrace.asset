@@ -24,11 +24,12 @@ MonoBehaviour:
   id: 0649f067-2585-4aad-abd1-28d89cd2d8e1
   Origin: 0
   _values: 0200000003000000
-  _description: Summon 2 3-health Earth Walls. Deal damage to target equal to each
-    wall's current health.
+  _description: Summon {v1} {v2}-health Earth Walls. Deal damage to target equal
+    to each wall's current health.
   _effects: []
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:

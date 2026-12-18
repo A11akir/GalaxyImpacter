@@ -25,10 +25,11 @@ MonoBehaviour:
   Origin: 0
   _values: 01000000
   _description: "\u0413\u0435\u0440\u043E\u0439 \u0440\u0430\u0441\u0440\u0443\u0447\u0438\u0432\u0430\u0435\u0442
-    \u0440\u0443\u043B\u0435\u0442\u043A\u0443 1 \u0440\u0430\u0437"
+    \u0440\u0443\u043B\u0435\u0442\u043A\u0443 {v1} \u0440\u0430\u0437"
   _effects: []
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:

@@ -24,11 +24,12 @@ MonoBehaviour:
   id: 0a61abd1-75d7-4455-93d7-89895b416e23
   Origin: 0
   _values: 05000000
-  _description: Take 5 pure damage random enemy.
+  _description: Take {v1} pure damage random enemy.
   _effects:
   - rid: 7458369320725250051
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:
@@ -39,6 +40,14 @@ MonoBehaviour:
       data:
         TargetSelection: 2
         RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers: []
         _valueSource:
           rid: -2
@@ -50,3 +59,4 @@ MonoBehaviour:
           ManualRarities: 
           SpecificCard:
           - {fileID: 11400000, guid: 9f78b9b288cc00343b4e0e86db913d73, type: 2}
+        _targetSummoned: 0

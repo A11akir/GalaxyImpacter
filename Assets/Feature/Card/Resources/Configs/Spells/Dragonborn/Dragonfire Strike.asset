@@ -24,12 +24,13 @@ MonoBehaviour:
   id: de540909-f855-49e6-b197-99fbd2690146
   Origin: 0
   _values: 0300000003000000
-  _description: "\u041D\u0430\u043D\u043E\u0441\u0438\u0442 3 \u0447\u0438\u0441\u0442\u044B\u0445
-    \u0443\u0440\u043E\u043D\u0430. \u0417\u043E\u043D\u0430 3."
+  _description: "\u041D\u0430\u043D\u043E\u0441\u0438\u0442 {v1} \u0447\u0438\u0441\u0442\u044B\u0445
+    \u0443\u0440\u043E\u043D\u0430. \u0417\u043E\u043D\u0430 {v2}."
   _effects:
   - rid: 4483225183793446914
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:
@@ -40,6 +41,14 @@ MonoBehaviour:
       data:
         TargetSelection: 0
         RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers:
         - rid: 4483225183793446915
         _valueSource:

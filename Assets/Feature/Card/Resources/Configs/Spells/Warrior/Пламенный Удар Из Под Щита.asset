@@ -26,14 +26,15 @@ MonoBehaviour:
   id: 5c709e4f-5b0e-4ffa-856d-393ce2c74e92
   Origin: 0
   _values: 0100000001000000
-  _description: "\u041D\u0430\u043D\u043E\u0441\u0438\u0442\u0435 1 \u0443\u0440\u043E\u043D,
+  _description: "\u041D\u0430\u043D\u043E\u0441\u0438\u0442\u0435 {v1} \u0443\u0440\u043E\u043D,
     \u044D\u043A\u0438\u043F\u0438\u0440\u0443\u0439\u0442\u0435 \u0449\u0438\u0442
-    \u0438\u043B\u0438 \u0434\u043E\u0431\u0430\u0432\u044C\u0442\u0435 \u043F\u0440\u043E\u0447\u043D\u043E\u0441\u0442\u0438(1)."
+    \u0438\u043B\u0438 \u0434\u043E\u0431\u0430\u0432\u044C\u0442\u0435 \u043F\u0440\u043E\u0447\u043D\u043E\u0441\u0442\u0438({v2})."
   _effects:
   - rid: 4483225183793446916
   - rid: 4483225183793446917
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:
@@ -44,6 +45,14 @@ MonoBehaviour:
       data:
         TargetSelection: 0
         RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers: []
         _valueSource:
           rid: -2
@@ -53,6 +62,14 @@ MonoBehaviour:
       data:
         TargetSelection: 1
         RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers: []
         _valueSource:
           rid: -2

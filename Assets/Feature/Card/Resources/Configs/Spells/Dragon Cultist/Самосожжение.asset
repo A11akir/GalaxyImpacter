@@ -23,13 +23,13 @@ MonoBehaviour:
   _passiveCardEffects: []
   id: e90fd94e-97e0-4d6b-b504-2f9f609b25b4
   Origin: 0
-  _values: 
-  _description: "\u041F\u0440\u0438\u043C\u0435\u043D\u044F\u0435\u0442 \u043D\u0430
-    \u0441\u0435\u0431\u044F \u041F\u0440\u043E\u0436\u0438\u0433\u0430\u043D\u0438\u0435
-    \u043F\u043E\u043A\u0430 \u043D\u0435 \u0443\u043C\u0440\u0435\u0442."
+  _values: 01000000
+  _description: "\u0412\u0430\u0448 \u0433\u0435\u0440\u043E\u0439 \u043F\u043E\u043B\u0443\u0447\u0430\u0435\u0442
+    \u0410\u043D\u0442\u0438 \u0414\u0440\u0430\u043A\u043E\u043D\u044C\u0435 \u041F\u043B\u0430\u043C\u044F."
   _effects: []
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:

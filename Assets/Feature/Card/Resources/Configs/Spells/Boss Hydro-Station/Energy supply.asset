@@ -24,10 +24,11 @@ MonoBehaviour:
   id: a4cdbcb7-29ee-43ff-bdde-e693e9195cf3
   Origin: 0
   _values: 01000000
-  _description: All creatures gain 1 chakra and draw card.
+  _description: All creatures gain {v1} chakra and draw card.
   _effects: []
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:

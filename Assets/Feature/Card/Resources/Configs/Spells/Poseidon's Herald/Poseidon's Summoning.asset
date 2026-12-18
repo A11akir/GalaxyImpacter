@@ -25,10 +25,11 @@ MonoBehaviour:
   Origin: 0
   _values: 00000000
   _description: If you have 3 Poseidon's Herald on the field, give Poseidon random
-    0 cost card.
+    0 cost card{v1:+}.
   _effects: []
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:

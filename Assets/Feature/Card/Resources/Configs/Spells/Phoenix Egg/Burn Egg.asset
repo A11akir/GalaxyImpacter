@@ -24,11 +24,12 @@ MonoBehaviour:
   id: 71b0ffa0-0e88-4e94-9151-b1eb2d9644c2
   Origin: 0
   _values: 00000000
-  _description: 'Passive: At the start of the turn dies and summons a Phoenix.'
+  _description: 'Passive: At the start of the turn dies and summons a Phoenix{v1:+}.'
   _effects:
   - rid: 7458369320725250053
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:
@@ -39,6 +40,14 @@ MonoBehaviour:
       data:
         TargetSelection: 1
         RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers: []
         _valueSource:
           rid: -2
@@ -59,6 +68,14 @@ MonoBehaviour:
       data:
         TargetSelection: 1
         RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers: []
         _valueSource:
           rid: -2
@@ -70,11 +87,20 @@ MonoBehaviour:
           ManualRarities: 
           SpecificCard:
           - {fileID: 11400000, guid: 4871da73c97316f46998012d46df74c2, type: 2}
+        _targetSummoned: 0
     - rid: 7458369320725250062
       type: {class: DieEffect, ns: Feature.CardEffect.Script, asm: Assembly-CSharp}
       data:
         TargetSelection: 1
         RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers: []
         _valueSource:
           rid: -2

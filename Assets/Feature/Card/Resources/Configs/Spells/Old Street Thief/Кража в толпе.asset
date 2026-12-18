@@ -24,12 +24,13 @@ MonoBehaviour:
   id: e54163ea-8c81-4b57-b214-16620dcf7f64
   Origin: 0
   _values: 3200000000000000
-  _description: "\u0421 \u0448\u0430\u043D\u0441\u043E\u043C 50% \u0432\u044B \u0432\u043E\u0440\u0443\u0435\u0442\u0435
-    \u0441\u043B\u0443\u0447\u0430\u0439\u043D\u0443\u044E \u043A\u0430\u0440\u0442\u0443
+  _description: "\u0421 \u0448\u0430\u043D\u0441\u043E\u043C {v1}% \u0432\u044B \u0432\u043E\u0440\u0443\u0435\u0442\u0435
+    \u0441\u043B\u0443\u0447\u0430\u0439\u043D\u0443\u044E \u043A\u0430\u0440\u0442\u0443{v2:+}
     \u0443 \u0446\u0435\u043B\u0438"
   _effects: []
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:

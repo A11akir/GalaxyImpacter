@@ -24,10 +24,11 @@ MonoBehaviour:
   id: 2aa1122d-743e-43fa-8b17-e9d4268cb65f
   Origin: 0
   _values: 02000000
-  _description: 2 Random targets become the target of a water spell.
+  _description: '{v1} Random targets become the target of a water spell.'
   _effects: []
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:

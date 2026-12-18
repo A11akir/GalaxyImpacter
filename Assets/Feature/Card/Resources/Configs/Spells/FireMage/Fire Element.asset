@@ -24,11 +24,12 @@ MonoBehaviour:
   id: 544ee488-0dfc-4023-aba2-5edea11eccfa
   Origin: 0
   _values: 0100000001000000
-  _description: Give 1 current level element time-cards, it is cost 1 less.
+  _description: Give {v1} current level element time-cards, it is cost {v2} less.
   _effects:
   - rid: 7964668059962310663
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:
@@ -39,6 +40,14 @@ MonoBehaviour:
       data:
         TargetSelection: 0
         RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers: []
         _valueSource:
           rid: -2
@@ -56,9 +65,19 @@ MonoBehaviour:
       data:
         TargetSelection: 1
         RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers: []
         _valueSource:
           rid: -2
+        _modifiers:
+        - rid: 5245221634071855104
         filter:
           ClassSource: 1
           ManualClass: 5
@@ -67,5 +86,3 @@ MonoBehaviour:
           ManualRarities: 
           SpecificCard:
           - {fileID: 0}
-        _modifiers:
-        - rid: 5245221634071855104

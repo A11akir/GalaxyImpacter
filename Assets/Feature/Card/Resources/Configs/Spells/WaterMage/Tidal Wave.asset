@@ -28,6 +28,7 @@ MonoBehaviour:
   _effects: []
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:

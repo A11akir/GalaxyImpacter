@@ -24,10 +24,11 @@ MonoBehaviour:
   id: a7d03018-bf89-4213-8b4b-edfd2a4097cf
   Origin: 0
   _values: 0200000002000000
-  _description: Get target 2 chakra. Next turn, the target has 2 fewer chakras.
+  _description: Get target {v1} chakra. Next turn, the target has {v2} fewer chakras.
   _effects: []
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:

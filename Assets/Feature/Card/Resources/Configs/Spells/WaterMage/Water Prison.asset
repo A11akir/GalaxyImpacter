@@ -25,10 +25,11 @@ MonoBehaviour:
   Origin: 0
   _values: 19000000
   _description: If the target does not play 5 cards by the end of the next turn,
-    it deals 25 damage.
+    it deals {v1} damage.
   _effects: []
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:

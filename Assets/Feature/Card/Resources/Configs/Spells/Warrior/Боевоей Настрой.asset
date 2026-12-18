@@ -25,12 +25,13 @@ MonoBehaviour:
   Origin: 0
   _values: 00000000
   _description: "\u0417\u0430\u043F\u043E\u043B\u043D\u044F\u0435\u0442 \u0440\u0443\u043A\u0443
-    \u0432\u0440\u0435\u043C\u0435\u043D\u043D\u044B\u043C\u0438 \u0430\u0442\u0430\u043A\u0430\u043C\u0438
+    \u0432\u0440\u0435\u043C\u0435\u043D\u043D\u044B\u043C\u0438 \u0430\u0442\u0430\u043A\u0430\u043C\u0438{v1:+}
     \u0432\u043E\u0438\u043D\u0430"
   _effects:
   - rid: 611417879363190796
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:
@@ -41,9 +42,18 @@ MonoBehaviour:
       data:
         TargetSelection: 0
         RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers: []
         _valueSource:
           rid: -2
+        _modifiers: []
         filter:
           ClassSource: 0
           ManualClass: 0
@@ -56,4 +66,3 @@ MonoBehaviour:
           - {fileID: 11400000, guid: 092a57d1e9f554c59a76500c60140c9e, type: 2}
           - {fileID: 11400000, guid: 209308838c3664a44a9dd88bc1bd1a99, type: 2}
           - {fileID: 0}
-        _modifiers: []

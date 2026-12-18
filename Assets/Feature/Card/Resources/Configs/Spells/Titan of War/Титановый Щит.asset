@@ -24,10 +24,11 @@ MonoBehaviour:
   id: 8730e0db-ec83-4e39-a1d4-8cb4fa543164
   Origin: 0
   _values: 06000000
-  _description: "\u0414\u0430\u0435\u0442 \u0449\u0438\u0442 (6) \u0446\u0435\u043B\u0438."
+  _description: "\u0414\u0430\u0435\u0442 \u0449\u0438\u0442 ({v1}) \u0446\u0435\u043B\u0438."
   _effects: []
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:

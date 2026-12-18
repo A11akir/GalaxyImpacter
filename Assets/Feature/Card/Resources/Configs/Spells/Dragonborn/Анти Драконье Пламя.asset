@@ -34,6 +34,7 @@ MonoBehaviour:
   - rid: 3209867121096916994
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:
@@ -56,6 +57,7 @@ MonoBehaviour:
         _valueSource:
           rid: 3209867121096916995
         _affectedCount: 1
+        _maxRepeats: 100
     - rid: 3209867121096916994
       type: {class: CastCardsEffect, ns: Feature.CardEffect.Script, asm: Assembly-CSharp}
       data:
@@ -80,6 +82,7 @@ MonoBehaviour:
           ManualRarities: 
           SpecificCard:
           - {fileID: 11400000, guid: 10211172dd78a4d87ac4209395cd4c93, type: 2}
+        _useCardValueAsCount: 0
     - rid: 3209867121096916995
       type: {class: TargetHealthValueSource, ns: Feature.CardEffect.Script, asm: Assembly-CSharp}
       data: 

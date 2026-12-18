@@ -31,6 +31,7 @@ MonoBehaviour:
   - rid: 611418038760374272
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:
@@ -41,9 +42,18 @@ MonoBehaviour:
       data:
         TargetSelection: 0
         RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers: []
         _valueSource:
           rid: -2
+        _modifiers: []
         filter:
           ClassSource: 0
           ManualClass: 0
@@ -52,4 +62,3 @@ MonoBehaviour:
           ManualRarities: 
           SpecificCard:
           - {fileID: 11400000, guid: c005b3d0b61f94a8fbbe7f904dce055d, type: 2}
-        _modifiers: []

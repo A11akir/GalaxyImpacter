@@ -17,7 +17,7 @@ MonoBehaviour:
   _iconImage: {fileID: 0}
   _specialization: 
   _level: 0
-  targetType: 5
+  targetType: 2
   _inCollection: 0
   _baseCost: 3
   _passiveCardEffects: []
@@ -25,13 +25,14 @@ MonoBehaviour:
   Origin: 0
   _values: 00000000
   _description: "\u041F\u0440\u0438\u043C\u0435\u043D\u044F\u0435\u0442 \u0441\u043B\u0443\u0447\u0430\u0439\u043D\u043E\u0435
-    \u0437\u0430\u043A\u043B\u0438\u043D\u0430\u043D\u0438\u0435 \u043E\u0433\u043D\u044F
+    \u0437\u0430\u043A\u043B\u0438\u043D\u0430\u043D\u0438\u0435{v1:+} \u043E\u0433\u043D\u044F
     \u043A \u0441\u0435\u0431\u0435 \u0438 \u0446\u0435\u043B\u0438."
   _effects:
   - rid: 4321123456789012341
   - rid: 4321123456789012342
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:
@@ -42,6 +43,14 @@ MonoBehaviour:
       data:
         TargetSelection: 1
         RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers: []
         _valueSource:
           rid: -2
@@ -50,7 +59,7 @@ MonoBehaviour:
           ManualClass: 5
           CardType: 4
           RaritySource: 2
-          ManualRarities:
+          ManualRarities: 
           SpecificCard: []
         _useCardValueAsCount: 0
     - rid: 4321123456789012342
@@ -58,6 +67,14 @@ MonoBehaviour:
       data:
         TargetSelection: 0
         RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers: []
         _valueSource:
           rid: -2
@@ -66,6 +83,6 @@ MonoBehaviour:
           ManualClass: 5
           CardType: 4
           RaritySource: 2
-          ManualRarities:
+          ManualRarities: 
           SpecificCard: []
         _useCardValueAsCount: 0

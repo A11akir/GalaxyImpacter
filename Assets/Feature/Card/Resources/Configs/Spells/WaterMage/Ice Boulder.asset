@@ -24,10 +24,11 @@ MonoBehaviour:
   id: c32b39e6-1480-4ee7-a5ce-3c02ad7f82aa
   Origin: 0
   _values: 0f000000
-  _description: Ally get 15 moisture and freezes.
+  _description: Ally get {v1} moisture and freezes.
   _effects: []
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:

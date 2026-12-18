@@ -24,10 +24,11 @@ MonoBehaviour:
   id: 42445aa8-677c-4372-b2e6-b1280c7417fd
   Origin: 0
   _values: 01000000
-  _description: Deal all 1 damage.
+  _description: Deal all {v1} damage.
   _effects: []
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:

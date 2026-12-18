@@ -25,12 +25,13 @@ MonoBehaviour:
   id: 522b2125-4709-404f-a52e-483d60ebf600
   Origin: 0
   _values: 0a00000001000000
-  _description: 'Take 10 damage. If target minion - kill him. Costs 1 less for each
-    Burning effect '
+  _description: 'Take {v1} damage. If target minion - kill him. Costs {v2} less for
+    each Burning effect '
   _effects:
   - rid: 5943948389448941570
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:
@@ -49,6 +50,14 @@ MonoBehaviour:
       data:
         TargetSelection: 0
         RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers: []
         _valueSource:
           rid: -2

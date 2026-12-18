@@ -24,11 +24,12 @@ MonoBehaviour:
   id: 3f7914d0-238b-4670-a518-463db712e95d
   Origin: 0
   _values: 01000000
-  _description: 'Passive: Each hit this turn increases your next damage by 1.'
+  _description: 'Passive: Each hit this turn increases your next damage by {v1}.'
   _effects:
   - rid: 5245221676539445248
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:
@@ -39,6 +40,14 @@ MonoBehaviour:
       data:
         TargetSelection: 1
         RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers: []
         _valueSource:
           rid: -2

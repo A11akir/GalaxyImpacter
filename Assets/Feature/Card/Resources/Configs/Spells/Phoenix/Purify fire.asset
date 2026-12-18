@@ -24,10 +24,11 @@ MonoBehaviour:
   id: d4fc3a1f-8005-4227-b8df-1fff12b77331
   Origin: 0
   _values: 02000000
-  _description: Take 2 pure damage all enemy.
+  _description: Take {v1} pure damage all enemy.
   _effects: []
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:

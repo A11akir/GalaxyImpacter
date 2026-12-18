@@ -24,11 +24,12 @@ MonoBehaviour:
   id: 561fbadb-214b-4170-a964-d3d1d2d7a191
   Origin: 0
   _values: 01000000
-  _description: Give hero 1 Salamander Hit.
+  _description: Give hero {v1} Salamander Hit.
   _effects:
   - rid: 6542063849380773899
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:
@@ -39,9 +40,18 @@ MonoBehaviour:
       data:
         TargetSelection: 3
         RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers: []
         _valueSource:
           rid: -2
+        _modifiers: []
         filter:
           ClassSource: 0
           ManualClass: 0
@@ -52,4 +62,3 @@ MonoBehaviour:
           - {fileID: 0}
           - {fileID: 0}
           - {fileID: 0}
-        _modifiers: []

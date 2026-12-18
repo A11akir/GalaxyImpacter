@@ -24,11 +24,13 @@ MonoBehaviour:
   id: 4a8fd37e-7e95-455d-8737-843d6ebfd8fb
   Origin: 0
   _values: 0100000000000000
-  _description: At the beginning of the turn, the hero receives 1 random fire spell.
+  _description: At the beginning of the turn, the hero receives {v1} random fire
+    spell{v2:+}.
   _effects:
   - rid: 5245221404554821636
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:
@@ -39,6 +41,14 @@ MonoBehaviour:
       data:
         TargetSelection: 3
         RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers: []
         _valueSource:
           rid: -2
@@ -53,14 +63,24 @@ MonoBehaviour:
         HideView: 0
         Effects:
         - rid: 5245221404554821638
+        _triggerOnApply: 0
     - rid: 5245221404554821638
       type: {class: GenerateTemporaryHandCardEffect, ns: Feature.CardEffect.Script, asm: Assembly-CSharp}
       data:
         TargetSelection: 3
         RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers: []
         _valueSource:
           rid: -2
+        _modifiers: []
         filter:
           ClassSource: 1
           ManualClass: 5
@@ -69,4 +89,3 @@ MonoBehaviour:
           ManualRarities: 
           SpecificCard:
           - {fileID: 0}
-        _modifiers: []

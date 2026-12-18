@@ -24,12 +24,13 @@ MonoBehaviour:
   id: a2f7139d-1596-4409-a065-ae08efd719ca
   Origin: 0
   _values: 0100000002000000
-  _description: Take 1 damage 2 random minion.
+  _description: Take {v1} damage {v2} random minion.
   _effects:
   - rid: 5943948251302461443
   - rid: 5943948251302461442
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:
@@ -40,6 +41,14 @@ MonoBehaviour:
       data:
         TargetSelection: 8
         RandomSingleTarget: 1
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers: []
         _valueSource:
           rid: -2
@@ -49,6 +58,14 @@ MonoBehaviour:
       data:
         TargetSelection: 0
         RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers: []
         _valueSource:
           rid: -2

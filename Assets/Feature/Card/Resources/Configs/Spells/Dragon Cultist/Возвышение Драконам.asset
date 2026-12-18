@@ -25,11 +25,12 @@ MonoBehaviour:
   Origin: 0
   _values: 05000000
   _description: "\u0412\u0430\u0448\u0438 \u0414\u0440\u0430\u043A\u043E\u043D\u044B
-    \u043F\u043E\u043B\u0443\u0447\u0430\u044E\u0442 5 \u0437\u0434\u043E\u0440\u043E\u0432\u044C\u044F."
+    \u043F\u043E\u043B\u0443\u0447\u0430\u044E\u0442 {v1} \u0437\u0434\u043E\u0440\u043E\u0432\u044C\u044F."
   _effects:
   - rid: 3209867031696375815
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:

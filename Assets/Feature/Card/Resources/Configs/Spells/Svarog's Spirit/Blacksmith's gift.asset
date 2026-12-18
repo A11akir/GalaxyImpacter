@@ -24,11 +24,12 @@ MonoBehaviour:
   id: c969d8ed-0242-489e-8ccd-15cc364cff32
   Origin: 0
   _values: 010000000100000000000000
-  _description: Give 1 metall temporary spell, it is cost 1 less.
+  _description: Give {v1} metall temporary spell{v3:+}, it is cost {v2} less.
   _effects:
   - rid: 5245221654683451392
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:
@@ -39,9 +40,19 @@ MonoBehaviour:
       data:
         TargetSelection: 1
         RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers: []
         _valueSource:
           rid: -2
+        _modifiers:
+        - rid: 5245221654683451393
         filter:
           ClassSource: 1
           ManualClass: 12
@@ -50,13 +61,19 @@ MonoBehaviour:
           ManualRarities: 00000000
           SpecificCard:
           - {fileID: 0}
-        _modifiers:
-        - rid: 5245221654683451393
     - rid: 5245221654683451393
       type: {class: ModifyHandCardCostEffect, ns: Feature.CardEffect.Script, asm: Assembly-CSharp}
       data:
         TargetSelection: 0
         RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers: []
         _valueSource:
           rid: -2

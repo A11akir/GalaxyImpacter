@@ -24,11 +24,12 @@ MonoBehaviour:
   id: e0032120-ab2b-47ba-b91d-7ac88a5f58c5
   Origin: 0
   _values: 0300000001000000
-  _description: Take 1 damage with zone 3.
+  _description: Take {v2} damage with zone {v1}.
   _effects:
   - rid: 5245221676539445250
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:
@@ -39,6 +40,14 @@ MonoBehaviour:
       data:
         TargetSelection: 0
         RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers:
         - rid: 5245221676539445251
         _valueSource:

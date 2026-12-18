@@ -24,11 +24,12 @@ MonoBehaviour:
   id: 92afd1ad-be73-41b3-9037-a90478b42962
   Origin: 0
   _values: 0100000001000000
-  _description: Take 1 damage, if it kill target give 1 Burn spell.
+  _description: Take {v1} damage, if it kill target give {v2} Burn spell.
   _effects:
   - rid: 7458369308373286912
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:
@@ -39,6 +40,14 @@ MonoBehaviour:
       data:
         TargetSelection: 0
         RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers: []
         _valueSource:
           rid: -2
@@ -50,9 +59,18 @@ MonoBehaviour:
       data:
         TargetSelection: 1
         RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers: []
         _valueSource:
           rid: -2
+        _modifiers: []
         filter:
           ClassSource: 0
           ManualClass: 0
@@ -61,4 +79,3 @@ MonoBehaviour:
           ManualRarities: 
           SpecificCard:
           - {fileID: 11400000}
-        _modifiers: []

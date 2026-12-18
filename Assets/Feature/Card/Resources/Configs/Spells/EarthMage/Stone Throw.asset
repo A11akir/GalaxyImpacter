@@ -24,10 +24,11 @@ MonoBehaviour:
   id: c6e931ee-7aba-481e-b46e-661a1c326d1c
   Origin: 0
   _values: 03000000
-  _description: Take 3 damage.
+  _description: Take {v1} damage.
   _effects: []
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:

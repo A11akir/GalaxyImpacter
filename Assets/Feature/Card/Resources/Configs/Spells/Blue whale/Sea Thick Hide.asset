@@ -24,10 +24,11 @@ MonoBehaviour:
   id: 591b6380-9b79-4f52-b30f-e6270e249e9e
   Origin: 0
   _values: 01000000
-  _description: 'Passive: Blue Whale gains 1 moisture after taking damage.'
+  _description: 'Passive: Blue Whale gains {v1} moisture after taking damage.'
   _effects: []
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:

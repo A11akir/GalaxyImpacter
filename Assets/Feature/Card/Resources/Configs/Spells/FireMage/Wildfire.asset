@@ -24,12 +24,13 @@ MonoBehaviour:
   id: e6951659-b140-4752-b816-77d0342f44e3
   Origin: 0
   _values: 0100000000000000
-  _description: When you use a spell before the end of your turn, you receive 1 temporary
-    fire spell.
+  _description: When you use a spell before the end of your turn, you receive {v1}
+    temporary fire spell{v2:+}.
   _effects:
   - rid: 7964668149625520128
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:
@@ -40,6 +41,14 @@ MonoBehaviour:
       data:
         TargetSelection: 1
         RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers: []
         _valueSource:
           rid: -2
@@ -55,9 +64,18 @@ MonoBehaviour:
         _generator:
           TargetSelection: 1
           RandomSingleTarget: 0
+          UseTargetFilter: 0
+          TargetFilter:
+            ClassSource: 0
+            ManualClass: 0
+            CardType: 0
+            RaritySource: 0
+            ManualRarities: 
+            SpecificCard: []
           _targetModifiers: []
           _valueSource:
             rid: -2
+          _modifiers: []
           filter:
             ClassSource: 1
             ManualClass: 5
@@ -66,4 +84,3 @@ MonoBehaviour:
             ManualRarities: 
             SpecificCard:
             - {fileID: 0}
-          _modifiers: []

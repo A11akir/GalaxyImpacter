@@ -24,10 +24,11 @@ MonoBehaviour:
   id: 326e1247-0894-4563-b240-c4ea96673496
   Origin: 0
   _values: 0300000000000000
-  _description: The hero receives 3 temporary Lord Of Abyss cards.
+  _description: The hero receives {v1} temporary Lord Of Abyss cards{v2:+}.
   _effects: []
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:

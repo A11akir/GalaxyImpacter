@@ -24,10 +24,11 @@ MonoBehaviour:
   id: 06da35b6-81c7-44fa-aa23-c3c3f27f6916
   Origin: 0
   _values: 02000000
-  _description: Multiplies everyone's moisture by 2 and freezes.
+  _description: Multiplies everyone's moisture by {v1} and freezes.
   _effects: []
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:

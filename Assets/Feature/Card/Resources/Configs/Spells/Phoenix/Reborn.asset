@@ -24,11 +24,12 @@ MonoBehaviour:
   id: ee0b4c1f-4bc7-4a49-b9c0-c0354c4e0a81
   Origin: 0
   _values: 00000000
-  _description: 'Passive: After death summon Phoenix Egg'
+  _description: 'Passive: After death summon Phoenix Egg{v1:+}'
   _effects:
   - rid: 7458369320725250049
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:
@@ -39,6 +40,14 @@ MonoBehaviour:
       data:
         TargetSelection: 1
         RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers: []
         _valueSource:
           rid: -2
@@ -58,6 +67,14 @@ MonoBehaviour:
       data:
         TargetSelection: 1
         RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers: []
         _valueSource:
           rid: -2
@@ -69,3 +86,4 @@ MonoBehaviour:
           ManualRarities: 
           SpecificCard:
           - {fileID: 11400000, guid: 332dc5c7ed22bc842b38f4c0ebd6d7b8, type: 2}
+        _targetSummoned: 0

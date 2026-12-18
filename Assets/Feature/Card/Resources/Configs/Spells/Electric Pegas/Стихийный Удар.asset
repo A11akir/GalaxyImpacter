@@ -25,10 +25,11 @@ MonoBehaviour:
   Origin: 0
   _values: 
   _description: "\u0412\u0430\u0448\u0435 \u043F\u043E\u043B\u0435 \u0437\u0430\u043F\u043E\u043B\u043D\u044F\u0435\u0442\u0441\u044F
-    Thunder Elemental"
+    Thunder Elemental{v1:+}"
   _effects: []
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:

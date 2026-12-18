@@ -24,11 +24,12 @@ MonoBehaviour:
   id: 57a465b0-4b0f-45c5-b2a0-4a3d967bc6ca
   Origin: 0
   _values: 03000000
-  _description: Take 3 damage.
+  _description: Take {v1} damage.
   _effects:
   - rid: 5943948185077547012
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:
@@ -39,6 +40,14 @@ MonoBehaviour:
       data:
         TargetSelection: 0
         RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers: []
         _valueSource:
           rid: -2

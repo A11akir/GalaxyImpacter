@@ -24,12 +24,14 @@ MonoBehaviour:
   id: 5a034ec1-37f6-4d96-8f24-dadfac797db9
   Origin: 0
   _values: 0100000000000000
-  _description: Fire Hit this turn increases your next damage by 1. Take 0 damage.
+  _description: Fire Hit this turn increases your next damage by {v1}. Take {v2}
+    damage.
   _effects:
   - rid: 7964668059962310656
   - rid: 7964668059962310658
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:
@@ -48,6 +50,14 @@ MonoBehaviour:
       data:
         TargetSelection: 1
         RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers: []
         _valueSource:
           rid: -2
@@ -58,6 +68,14 @@ MonoBehaviour:
       data:
         TargetSelection: 0
         RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers: []
         _valueSource:
           rid: -2

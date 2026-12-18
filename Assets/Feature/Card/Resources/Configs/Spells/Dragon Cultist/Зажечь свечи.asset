@@ -27,11 +27,12 @@ MonoBehaviour:
   _description: "\u0414\u043E \u043A\u043E\u043D\u0446\u0430 \u0445\u043E\u0434\u0430
     \u0448\u0430\u043D\u0441 \u043A\u0440\u0438\u0442\u0438\u0447\u0435\u0441\u043A\u043E\u0433\u043E
     \u0443\u0434\u0430\u0440\u0430 \u0432\u0430\u0448\u0438\u0445 \u0441\u0443\u0449\u0435\u0441\u0442\u0432
-    \u0443\u0432\u0435\u043B\u0438\u0447\u0435\u043D \u043D\u0430 5%."
+    \u0443\u0432\u0435\u043B\u0438\u0447\u0435\u043D \u043D\u0430 {v1}%."
   _effects:
   - rid: 3209867031696375813
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:
@@ -42,6 +43,14 @@ MonoBehaviour:
       data:
         TargetSelection: 6
         RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers: []
         _valueSource:
           rid: -2

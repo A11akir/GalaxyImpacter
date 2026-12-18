@@ -34,6 +34,7 @@ MonoBehaviour:
   - rid: 2948347384806768646
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:
@@ -45,6 +46,13 @@ MonoBehaviour:
         TargetSelection: 1
         RandomSingleTarget: 0
         UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers: []
         _valueSource:
           rid: -2
@@ -56,6 +64,13 @@ MonoBehaviour:
         TargetSelection: 1
         RandomSingleTarget: 0
         UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers: []
         _valueSource:
           rid: -2

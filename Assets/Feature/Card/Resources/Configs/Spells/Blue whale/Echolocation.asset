@@ -24,10 +24,11 @@ MonoBehaviour:
   id: eb6c9ad9-d2d9-41dc-9d31-f4b2db0c95ba
   Origin: 0
   _values: 01000000
-  _description: The hero chooses 1 card from the deck and puts it in his hand.
+  _description: The hero chooses {v1} card from the deck and puts it in his hand.
   _effects: []
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:

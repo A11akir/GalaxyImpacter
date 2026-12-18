@@ -24,10 +24,11 @@ MonoBehaviour:
   id: 848ff244-a994-4b1b-88f8-e24fbca44c84
   Origin: 0
   _values: 03000000
-  _description: Get 3 moisture and freezes.
+  _description: Get {v1} moisture and freezes.
   _effects: []
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:

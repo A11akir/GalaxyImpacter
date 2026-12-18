@@ -24,11 +24,12 @@ MonoBehaviour:
   id: ba93ac68-b3c2-41f8-83ab-0fc10e5ff1ee
   Origin: 0
   _values: 05000000
-  _description: Take 5 pure damage.
+  _description: Take {v1} pure damage.
   _effects:
   - rid: 5943948431632105472
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:
@@ -39,6 +40,14 @@ MonoBehaviour:
       data:
         TargetSelection: 0
         RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
         _targetModifiers: []
         _valueSource:
           rid: -2

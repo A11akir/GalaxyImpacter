@@ -24,11 +24,12 @@ MonoBehaviour:
   id: abc1b7fd-c5b3-4829-81be-44208760eece
   Origin: 0
   _values: 02000000
-  _description: "\u041F\u0440\u0438\u0437\u044B\u0432\u0430\u0435\u0442 2 Poseidon's
+  _description: "\u041F\u0440\u0438\u0437\u044B\u0432\u0430\u0435\u0442 {v1} Poseidon's
     Herald."
   _effects: []
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:

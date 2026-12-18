@@ -24,10 +24,11 @@ MonoBehaviour:
   id: 69ee5429-3c74-40ee-90d2-d933a127d8a8
   Origin: 0
   _values: 03000000
-  _description: Random target get 3 moisture.
+  _description: Random target get {v1} moisture.
   _effects: []
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:

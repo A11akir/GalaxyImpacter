@@ -24,12 +24,13 @@ MonoBehaviour:
   id: 5b434f81-b1c5-4d80-ba11-1482a8250a02
   Origin: 0
   _values: 0500000000000000
-  _description: "\u041F\u0440\u0438\u043C\u0435\u043D\u044F\u0435\u0442 5 \u0437\u0430\u043A\u043B\u0438\u043D\u0430\u043D\u0438\u0439
+  _description: "\u041F\u0440\u0438\u043C\u0435\u043D\u044F\u0435\u0442 {v1} \u0437\u0430\u043A\u043B\u0438\u043D\u0430\u043D\u0438\u0439{v2:+}
     \u0437\u0435\u043C\u043B\u0438 \u0446\u0435\u043B\u044C\u044E \u043A\u043E\u0442\u043E\u0440\u044B\u0445
     \u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u0441\u044F \u043F\u0440\u043E\u0442\u0438\u0432\u043D\u0438\u043A\u0438."
   _effects: []
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:

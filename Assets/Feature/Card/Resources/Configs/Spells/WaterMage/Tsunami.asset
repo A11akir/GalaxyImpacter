@@ -24,10 +24,12 @@ MonoBehaviour:
   id: 556c6388-983b-48df-addd-eb6df5757164
   Origin: 0
   _values: 0200000001000000
-  _description: Deals 2 damage to enemies and causes each target to drop 1 card.
+  _description: Deals {v1} damage to enemies and causes each target to drop {v2}
+    card.
   _effects: []
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:

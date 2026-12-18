@@ -24,10 +24,11 @@ MonoBehaviour:
   id: d36caea5-64e9-4aad-bfa7-f3310cfba0e1
   Origin: 0
   _values: 
-  _description: 'Passive: At the end of the turn, he gets  moisture.'
+  _description: 'Passive: At the end of the turn, he gets {v1} moisture.'
   _effects: []
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:

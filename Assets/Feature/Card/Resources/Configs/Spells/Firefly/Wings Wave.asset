@@ -24,10 +24,11 @@ MonoBehaviour:
   id: 30a5d020-28d1-4227-8be1-28b47fc858a3
   Origin: 0
   _values: 01000000
-  _description: Take 1 damage.
+  _description: Take {v1} damage.
   _effects: []
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:

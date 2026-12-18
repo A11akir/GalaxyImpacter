@@ -24,10 +24,11 @@ MonoBehaviour:
   id: cbd50bf0-3f80-492e-9cf7-f24100b364e0
   Origin: 0
   _values: 02000000
-  _description: 'Passive: At the end of the turn, all creatures gain  moisture.'
+  _description: 'Passive: At the end of the turn, all creatures gain {v2} moisture.'
   _effects: []
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:

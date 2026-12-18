@@ -24,10 +24,11 @@ MonoBehaviour:
   id: 841505b3-05d9-4b13-b81f-b0c97e7fead3
   Origin: 0
   _values: 01000000
-  _description: All creatures gain 1 moisture and frezes.
+  _description: All creatures gain {v1} moisture and frezes.
   _effects: []
   _targetCheck:
     rid: -2
+  _applyOnSummon: 0
   references:
     version: 2
     RefIds:
