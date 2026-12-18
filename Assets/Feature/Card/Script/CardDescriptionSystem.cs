@@ -5,7 +5,8 @@ namespace Feature.Card.Script
 {
     public static class CardDescriptionSystem
     {
-        private static readonly Regex ValueToken = new Regex(@"\{v([0-9]+)\}");
+        // {v1} displays Value1. {v1:+} repeats '+' once per upgrade.
+        private static readonly Regex ValueToken = new Regex(@"\{v([1-9][0-9]*)(:\+)?\}");
 
         public static string GetDescription(SpellCardData card)
         {
@@ -15,10 +16,12 @@ namespace Feature.Card.Script
             var values = card.Values;
             return ValueToken.Replace(template, match =>
             {
-                if (values == null || !int.TryParse(match.Groups[1].Value, out int index) || index >= values.Count)
-                    return "?";
+                bool showUpgrades = match.Groups[2].Success;
+                if (values == null || !int.TryParse(match.Groups[1].Value, out int number) || number > values.Count)
+                    return showUpgrades ? string.Empty : "?";
 
-                return values[index].ToString();
+                int value = values[number - 1];
+                return showUpgrades ? new string('+', System.Math.Max(0, value)) : value.ToString();
             });
         }
     }
