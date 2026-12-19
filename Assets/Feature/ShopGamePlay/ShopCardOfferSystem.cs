@@ -20,10 +20,10 @@ namespace Feature.ShopGamePlay
             _gameSessionModel = gameSessionModel;
         }
 
-        public List<CardStatsData> GenerateLevelUpOffers()
+        public List<CardStatsData> GenerateLevelUpOffers(LevelUpCardShopSystem levelUp)
         {
             var deck = _gameSessionModel.PlayerHero.MainHeroEntity().BaseDeck;
-            var cards = deck.Where(card => card != null).ToList();
+            var cards = deck.Where(levelUp.CanUpgrade).ToList();
             int count = Mathf.Min(OfferedCardsCount, cards.Count);
 
             for (int i = 0; i < count; i++)

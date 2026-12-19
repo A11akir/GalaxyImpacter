@@ -4,6 +4,7 @@ using Feature.CardEffect.Script;
 using Feature.GoogleSheets;
 using Feature.Hero;
 using R3;
+using Sirenix.OdinInspector;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "HeroStatsData", menuName = "Configs/Card/Card Stats Data", order = 1)]
@@ -19,6 +20,10 @@ public class CardStatsData : ScriptableObject, ICardStatsData
 
     [SerializeField] private int _baseCost;
     [SerializeReference] private List<PassiveCardEffect> _passiveCardEffects = new();
+    [OnInspectorGUI("@Feature.Card.Script.CardUpgradeSystem.PreviewChances(this)", false)]
+    [SerializeField, TableList] private List<CardUpgradeData> _upgrades = new();
+
+    public IReadOnlyList<CardUpgradeData> Upgrades => _upgrades;
 
     public int BaseCost { get => _baseCost; set => _baseCost = value; }
 

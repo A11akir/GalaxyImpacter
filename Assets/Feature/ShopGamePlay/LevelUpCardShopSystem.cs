@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Feature.Card.Script;
 using Feature.ShopGamePlay.Script.Currency;
 using Feature.GameSessionData;
 
@@ -7,37 +8,46 @@ namespace Feature.ShopGamePlay
     public class LevelUpCardShopSystem
     {
         private readonly CurrencyManagerSystem _currency;
-        private readonly Dictionary<string, int> _pendingLevels = new();
+        private readonly CardUpgradeSystem _upgrades;
+        private readonly Dictionary<string, List<CardUpgradeResult>> _pending = new();
 
-        public LevelUpCardShopSystem(CurrencyManagerSystem currency)
+        public LevelUpCardShopSystem(CurrencyManagerSystem currency, CardUpgradeSystem upgrades)
         {
             _currency = currency;
+            _upgrades = upgrades;
         }
 
+        private List<CardUpgradeResult> Pending(CardStatsData card) =>
+            _pending.TryGetValue(card.SourceId ?? card.id, out var results) ? results : null;
+
+        public bool CanUpgrade(CardStatsData card) =>
+            card && CardUpgradeSystem.CanUpgrade(card, Pending(card));
+
         public int GetLevel(CardStatsData card) =>
-            _pendingLevels.TryGetValue(card.SourceId ?? card.id, out int level) ? level : card.Level;
+            card.Level + (Pending(card)?.Count ?? 0);
 
         public void ApplyPendingLevels(CardAndHealthEntityOwnerData hero)
         {
-            if (_pendingLevels.Count == 0) return;
-
-            ApplyLevels(hero.BaseDeck);
-            ApplyLevels(hero.CardsInDeck.CurrentValue);
-            _pendingLevels.Clear();
-        }
-
-        private void ApplyLevels(IEnumerable<CardStatsData> cards)
-        {
+            if (_pending.Count == 0) return;
+            // Before the first refill the deck and BaseDeck can contain the very same instance.
+            var cards = new HashSet<CardStatsData>(hero.BaseDeck);
+            cards.UnionWith(hero.CardsInDeck.CurrentValue);
             foreach (var card in cards)
-                if (card && _pendingLevels.TryGetValue(card.SourceId ?? card.id, out int level))
-                    card.Level = level;
+                if (card && Pending(card) is { } results)
+                    _upgrades.Apply(card, results);
+            _pending.Clear();
         }
 
         public bool TryLevelUp(CardStatsData card)
         {
-            if (!_currency.TrySpend(card.Cost)) return false;
+            if (!card) return false;
+            var pending = Pending(card);
+            if (!_upgrades.TryRoll(card, pending, out var result) || !_currency.TrySpend(card.Cost))
+                return false;
 
-            _pendingLevels[card.SourceId ?? card.id] = GetLevel(card) + 1;
+            if (pending == null)
+                _pending[card.SourceId ?? card.id] = pending = new List<CardUpgradeResult>();
+            pending.Add(result);
             return true;
         }
     }

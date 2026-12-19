@@ -19,7 +19,7 @@ namespace Feature.ShopGamePlay.Script.ShopWindow
 
         public void RefreshCardOffers()
         {
-            var cards = _offers.GenerateLevelUpOffers();
+            var cards = _offers.GenerateLevelUpOffers(_levelUp);
             _container.SetCards(cards);
             var slots = _container.GetBuyViews();
             for (int i = 0; i < cards.Count && i < slots.Count; i++)

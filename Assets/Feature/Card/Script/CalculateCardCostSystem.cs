@@ -31,12 +31,19 @@ namespace Feature.Card.Script
             Recalculate(card);
         }
 
+        public void SetBaseCost(CardStatsData card, int cost)
+        {
+            card.BaseCost = cost;
+            Recalculate(card);
+        }
+
         private void Recalculate(CardStatsData card)
         {
             int discount = 0;
 
-            foreach (var value in _discounts[card].Values)
-                discount += value;
+            if (_discounts.TryGetValue(card, out var discounts))
+                foreach (var value in discounts.Values)
+                    discount += value;
 
             card.SetCost(Mathf.Max(0, card.BaseCost - discount));
         }
