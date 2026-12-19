@@ -49,6 +49,18 @@ namespace Feature.Card.Script
             return true;
         }
 
+        public static IEnumerable<(CardUpgradeData Rule, CardUpgradeResult Result)> GetChoices(CardStatsData card)
+        {
+            foreach (var option in Options(card, null))
+            {
+                if (option.Result.Parameter != CardUpgradeType.Spells)
+                    yield return option;
+                else
+                    foreach (var spell in SpellOptions((MinionCardData)card, null))
+                        yield return spell;
+            }
+        }
+
         private static CardUpgradeResult Pick(List<(CardUpgradeData Rule, CardUpgradeResult Result)> options)
         {
             double total = 0;
@@ -115,7 +127,7 @@ namespace Feature.Card.Script
                     yield return option;
         }
 
-        private static bool TryRead(CardStatsData card, CardUpgradeType type, out int value)
+        public static bool TryRead(CardStatsData card, CardUpgradeType type, out int value)
         {
             value = 0;
             if (type == CardUpgradeType.Cost) value = card.BaseCost;

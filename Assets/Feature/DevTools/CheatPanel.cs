@@ -9,7 +9,7 @@ using Zenject;
 
 namespace Feature.DevTools
 {
-    public class CheatPanel : MonoBehaviour
+    public partial class CheatPanel : MonoBehaviour
     {
         [SerializeField] private GameData _gameData;
         [Inject] private GameSessionModel _gameSessionModel;
@@ -17,7 +17,7 @@ namespace Feature.DevTools
 
         [Title("Добавить карту в руку")]
         [SerializeField] private string _cardName;
-        [SerializeField] private TargetSide _target;
+        [SerializeField, OnValueChanged(nameof(ClearSelection))] private TargetSide _target;
 
         [Title("Последние карты из чит-панели")]
         [ListDrawerSettings(ShowIndexLabels = true, ListElementLabelName = "Name")]
@@ -106,7 +106,14 @@ namespace Feature.DevTools
             cardCopy.id = System.Guid.NewGuid().ToString();
 
             owner.AddCardToHand(cardCopy, owner.CountCardsInHand);
+            if (!owner.CardsInHandList.Contains(cardCopy))
+            {
+                Destroy(cardCopy);
+                Debug.LogWarning("[CheatPanel] Рука заполнена.");
+                return;
+            }
 
+            _lastAdded[owner] = cardCopy;
             RememberCard(card);
         }
 
@@ -144,7 +151,7 @@ namespace Feature.DevTools
             {
                 TargetSide.Player => _gameSessionModel.PlayerHero.MainHeroEntity(),
                 TargetSide.Enemy => _gameSessionModel.EnemyHero.MainHeroEntity(),
-                TargetSide.CurrentActiveOwner => _handViewSwitcher.CurrentOwner,
+                TargetSide.CurrentActiveOwner => _handViewSwitcher?.CurrentOwner,
                 _ => null
             };
 

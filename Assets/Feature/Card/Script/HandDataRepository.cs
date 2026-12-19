@@ -43,6 +43,13 @@ namespace Feature.Card.Script
         public List<HandCardData> GetHandData(CardAndHealthEntityOwnerData owner)
             => _entityHands.TryGetValue(owner, out var state) ? state.HandData : null;  
 
+        public void RefreshCardView(CardAndHealthEntityOwnerData owner, CardStatsData card)
+        {
+            if (!_entityHands.TryGetValue(owner, out var state) || state.IsHiddenForEnemyPlayer) return;
+            var entry = state.HandData.FirstOrDefault(item => item.Data == card);
+            if (entry?.View) entry.View.SetDataView(card);
+        }
+
         private void SubscribeReactiveHandList(EntityHandState state)
         {
             state.Owner.CardsInHand.Subscribe(currentCards =>
