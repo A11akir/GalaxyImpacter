@@ -13,15 +13,32 @@ namespace Feature.Card.Script
         public CardUpgradeSystem(CalculateCardCostSystem costs) => _costs = costs;
 
 #if UNITY_EDITOR
+        public static IEnumerable<CardUpgradeType> Parameters(CardStatsData card)
+        {
+            if (card is MinionCardData) yield return CardUpgradeType.Health;
+            if (card is SpellCardData spell)
+                for (int i = 0; i < Math.Min(3, spell.Values?.Count ?? 0); i++)
+                    yield return (CardUpgradeType)i;
+            yield return CardUpgradeType.Cost;
+        }
+
+        public static CardUpgradeData NewRule(CardStatsData card)
+        {
+            if (card is MinionCardData) return new CardUpgradeData { Parameter = CardUpgradeType.Health };
+            if (card is SpellCardData spell && spell.Values?.Count > 0) return new CardUpgradeData();
+            return new CardUpgradeData { Parameter = CardUpgradeType.Cost, Scale = -1 };
+        }
+
         public static void PreviewChances(CardStatsData card)
         {
             if (card.Upgrades == null) return;
             foreach (var rule in card.Upgrades)
-                if (rule != null) rule.Chance = "—";
+                if (rule != null) rule.Chance = rule.Weight <= 0 ? "0%" : "—";
 
             double total = 0;
             foreach (var option in Options(card, null)) total += option.Rule.Weight;
-            foreach (var option in Options(card, null))
+            // Only write the current inspector's rows. Referenced spells have their own preview.
+            foreach (var option in OwnOptions(card, null, -1))
                 option.Rule.Chance = (option.Rule.Weight / total).ToString("0.##%");
         }
 #endif
@@ -40,26 +57,11 @@ namespace Feature.Card.Script
             if (options.Count == 0) return false;
 
             result = Pick(options);
-            if (result.Parameter == CardUpgradeType.Spells)
-            {
-                options.Clear();
-                options.AddRange(SpellOptions((MinionCardData)card, pending));
-                result = Pick(options);
-            }
             return true;
         }
 
         public static IEnumerable<(CardUpgradeData Rule, CardUpgradeResult Result)> GetChoices(CardStatsData card)
-        {
-            foreach (var option in Options(card, null))
-            {
-                if (option.Result.Parameter != CardUpgradeType.Spells)
-                    yield return option;
-                else
-                    foreach (var spell in SpellOptions((MinionCardData)card, null))
-                        yield return spell;
-            }
-        }
+            => Options(card, null);
 
         private static CardUpgradeResult Pick(List<(CardUpgradeData Rule, CardUpgradeResult Result)> options)
         {
@@ -75,27 +77,25 @@ namespace Feature.Card.Script
         }
 
         private static IEnumerable<(CardUpgradeData Rule, CardUpgradeResult Result)> Options(
-            CardStatsData card, IReadOnlyList<CardUpgradeResult> pending, int spellIndex = -1)
+            CardStatsData card, IReadOnlyList<CardUpgradeResult> pending)
+        {
+            foreach (var option in OwnOptions(card, pending, -1))
+                yield return option;
+
+            if (card is not MinionCardData minion || minion.SpellsList == null) yield break;
+            for (int i = 0; i < minion.SpellsList.Count; i++)
+                foreach (var option in OwnOptions(minion.SpellsList[i], pending, i))
+                    yield return option;
+        }
+
+        private static IEnumerable<(CardUpgradeData Rule, CardUpgradeResult Result)> OwnOptions(
+            CardStatsData card, IReadOnlyList<CardUpgradeResult> pending, int spellIndex)
         {
             if (!card || card.Upgrades == null) yield break;
             foreach (var rule in card.Upgrades)
             {
                 if (rule == null || rule.Weight <= 0) continue;
                 var type = rule.Parameter;
-                if (type == CardUpgradeType.Spells)
-                {
-                    if (card is MinionCardData minion)
-                    {
-                        foreach (var option in SpellOptions(minion, pending))
-                        {
-                            yield return (rule, new CardUpgradeResult(type, 0, -1));
-                            break;
-                        }
-                    }
-                    continue;
-                }
-
-                if (spellIndex >= 0 && type > CardUpgradeType.Value3) continue;
                 if (rule.Scale == 0 || !TryRead(card, type, out int current)) continue;
 
                 // Purchases made this turn already count towards the limit.
@@ -109,22 +109,13 @@ namespace Feature.Card.Script
 
                 long next = (long)current + rule.Scale;
                 if (rule.Scale > 0)
-                    next = Math.Min(next, rule.Limit < 0 ? int.MaxValue : rule.Limit);
+                    next = Math.Min(next, rule.Limit <= 0 ? int.MaxValue : rule.Limit);
                 else
                     next = Math.Max(next, Math.Max(rule.Limit, type == CardUpgradeType.Health ? 1 : 0));
 
                 if (rule.Scale > 0 ? next <= current : next >= current) continue;
                 yield return (rule, new CardUpgradeResult(type, (int)next, spellIndex));
             }
-        }
-
-        private static IEnumerable<(CardUpgradeData Rule, CardUpgradeResult Result)> SpellOptions(
-            MinionCardData minion, IReadOnlyList<CardUpgradeResult> pending)
-        {
-            if (minion.SpellsList == null) yield break;
-            for (int i = 0; i < minion.SpellsList.Count; i++)
-                foreach (var option in Options(minion.SpellsList[i], pending, i))
-                    yield return option;
         }
 
         public static bool TryRead(CardStatsData card, CardUpgradeType type, out int value)
@@ -136,16 +127,7 @@ namespace Feature.Card.Script
                 if (spell.Values == null || (uint)type >= spell.Values.Count) return false;
                 value = spell.Values[(int)type];
             }
-            else if (card is MinionCardData minion)
-            {
-                switch (type)
-                {
-                    case CardUpgradeType.Health: value = minion.Health; break;
-                    case CardUpgradeType.Chakra: value = minion.Chakra; break;
-                    case CardUpgradeType.HandCardCount: value = minion.HandCardCount; break;
-                    default: return false;
-                }
-            }
+            else if (card is MinionCardData minion && type == CardUpgradeType.Health) value = minion.Health;
             else return false;
             return true;
         }
@@ -156,6 +138,7 @@ namespace Feature.Card.Script
             HashSet<int> copiedSlots = null;
             foreach (var result in results)
             {
+                var target = card;
                 if (result.SpellIndex >= 0)
                 {
                     int index = result.SpellIndex;
@@ -166,20 +149,14 @@ namespace Feature.Card.Script
                     }
                     if (copiedSlots.Add(index))
                         minion.SpellsList[index] = ScriptableObject.Instantiate(minion.SpellsList[index]);
-                    var spell = minion.SpellsList[index];
-                    spell.Values[(int)result.Parameter] = result.Value;
-                    spell.Level++;
+                    target = minion.SpellsList[index];
+                    target.Level++;
                 }
-                else
+                switch (result.Parameter)
                 {
-                    switch (result.Parameter)
-                    {
-                        case CardUpgradeType.Cost: _costs.SetBaseCost(card, result.Value); break;
-                        case CardUpgradeType.Health: minion.Health = result.Value; break;
-                        case CardUpgradeType.Chakra: minion.Chakra = result.Value; break;
-                        case CardUpgradeType.HandCardCount: minion.HandCardCount = result.Value; break;
-                        default: ((SpellCardData)card).Values[(int)result.Parameter] = result.Value; break;
-                    }
+                    case CardUpgradeType.Cost: _costs.SetBaseCost(target, result.Value); break;
+                    case CardUpgradeType.Health: minion.Health = result.Value; break;
+                    default: ((SpellCardData)target).Values[(int)result.Parameter] = result.Value; break;
                 }
                 card.Level++;
             }

@@ -21,6 +21,7 @@ public class CardStatsData : ScriptableObject, ICardStatsData
     [SerializeField] private int _baseCost;
     [SerializeReference] private List<PassiveCardEffect> _passiveCardEffects = new();
     [OnInspectorGUI("@Feature.Card.Script.CardUpgradeSystem.PreviewChances(this)", false)]
+    [ListDrawerSettings(CustomAddFunction = "@Feature.Card.Script.CardUpgradeSystem.NewRule(this)")]
     [SerializeField, TableList] private List<CardUpgradeData> _upgrades = new();
 
     public IReadOnlyList<CardUpgradeData> Upgrades => _upgrades;

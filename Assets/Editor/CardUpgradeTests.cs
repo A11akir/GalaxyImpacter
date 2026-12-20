@@ -9,6 +9,7 @@ using NUnit.Framework;
 using Sirenix.OdinInspector;
 using Sirenix.OdinInspector.Editor;
 using Sirenix.OdinInspector.Editor.ActionResolvers;
+using Sirenix.OdinInspector.Editor.ValueResolvers;
 using UnityEngine;
 
 public class CardUpgradeTests
@@ -74,7 +75,7 @@ public class CardUpgradeTests
             new CardUpgradeData { Parameter = CardUpgradeType.Value3 },
             new CardUpgradeData { Parameter = CardUpgradeType.Cost, Weight = 0 },
             new CardUpgradeData { Parameter = CardUpgradeType.Health });
-        var minion = Card<MinionCardData>(new CardUpgradeData { Parameter = CardUpgradeType.Spells });
+        var minion = Card<MinionCardData>();
         minion.SpellsList = new() { invalid };
         var expensive = Card<MinionCardData>(new CardUpgradeData { Parameter = CardUpgradeType.Health });
         expensive.BaseCost = 21;
@@ -108,15 +109,65 @@ public class CardUpgradeTests
     }
 
     [Test]
-    public void InspectorAndRollUseTheSameCategoryWeights()
+    public void InspectorFiltersParametersByCardAndValueCount()
+    {
+        var minion = Card<MinionCardData>(new CardUpgradeData { Parameter = CardUpgradeType.Health });
+        var spell = Card<SpellCardData>(new CardUpgradeData());
+        spell.Values = new() { 1 };
+        CheckParameters(minion, CardUpgradeType.Health, CardUpgradeType.Cost);
+        CheckParameters(spell, CardUpgradeType.Value1, CardUpgradeType.Cost);
+        spell.Values = new() { 1, 2, 3, 4 };
+        CheckParameters(spell, CardUpgradeType.Value1, CardUpgradeType.Value2, CardUpgradeType.Value3, CardUpgradeType.Cost);
+        spell.Values.Clear();
+        CheckParameters(spell, CardUpgradeType.Cost);
+    }
+
+    private static void CheckParameters(CardStatsData card, params CardUpgradeType[] expected)
+    {
+        using var tree = PropertyTree.Create(card);
+        tree.UpdateTree();
+        var list = tree.GetPropertyAtPath("_upgrades");
+        var add = ValueResolver.Get<CardUpgradeData>(list, list.GetAttribute<ListDrawerSettingsAttribute>().CustomAddFunction);
+        Assert.IsNull(add.ErrorMessage);
+        Assert.AreEqual(expected[0], add.GetValue().Parameter);
+        var field = list.Children[0].Children["Parameter"];
+        var dropdown = ValueResolver.Get<IEnumerable<CardUpgradeType>>(field, field.GetAttribute<ValueDropdownAttribute>().ValuesGetter);
+        Assert.IsNull(dropdown.ErrorMessage);
+        CollectionAssert.AreEqual(expected, dropdown.GetValue());
+    }
+
+    [Test]
+    public void ChangingWeightInInspectorUpdatesBothChancesWithZeroGrowthLimit()
+    {
+        var spell = Card<SpellCardData>(
+            new CardUpgradeData { Parameter = CardUpgradeType.Value1, Limit = 0 },
+            new CardUpgradeData { Parameter = CardUpgradeType.Value2, Limit = 0 });
+        spell.Values = new() { 1, 2 };
+        using var tree = PropertyTree.Create(spell);
+        tree.UpdateTree();
+        var weight = tree.GetPropertyAtPath("_upgrades").Children[0].Children["Weight"];
+        var action = ActionResolver.Get(weight, weight.GetAttribute<OnValueChangedAttribute>().Action);
+        Assert.IsNull(action.ErrorMessage);
+        foreach (int value in new[] { 100, 300, 0, 25 })
+        {
+            weight.ValueEntry.WeakSmartValue = value;
+            tree.ApplyChanges();
+            action.DoAction(0);
+            Assert.AreEqual((value / (100d + value)).ToString("0.##%"), spell.Upgrades[0].Chance);
+            Assert.AreEqual((100d / (100d + value)).ToString("0.##%"), spell.Upgrades[1].Chance);
+        }
+    }
+
+    [Test]
+    public void InspectorAndRollUseOnePoolIncludingSpells()
     {
         var spell = Card<SpellCardData>(
             new CardUpgradeData { Parameter = CardUpgradeType.Value1, Weight = 1 },
             new CardUpgradeData { Parameter = CardUpgradeType.Value2, Weight = 3 });
         spell.Values = new() { 1, 2 };
         var minion = Card<MinionCardData>(
-            new CardUpgradeData { Parameter = CardUpgradeType.Health, Weight = 25 },
-            new CardUpgradeData { Parameter = CardUpgradeType.Spells, Weight = 75 });
+            new CardUpgradeData { Parameter = CardUpgradeType.Health, Weight = 2 },
+            new CardUpgradeData { Parameter = CardUpgradeType.Cost, Scale = -1, Weight = 2 });
         minion.SpellsList = new() { spell };
         using (var tree = PropertyTree.Create(minion))
         {
@@ -126,7 +177,8 @@ public class CardUpgradeTests
             Assert.IsNull(action.ErrorMessage);
             action.DoAction(0);
             Assert.AreEqual(0.25.ToString("0.##%"), minion.Upgrades[0].Chance);
-            Assert.AreEqual(0.75.ToString("0.##%"), minion.Upgrades[1].Chance);
+            Assert.AreEqual(0.25.ToString("0.##%"), minion.Upgrades[1].Chance);
+            Assert.IsNull(spell.Upgrades[0].Chance);
         }
 
         var state = Random.state;
@@ -142,19 +194,19 @@ public class CardUpgradeTests
                 if (result.Parameter == CardUpgradeType.Value1) firstValue++;
             }
             Assert.That(health, Is.InRange(850, 1150));
-            Assert.That(firstValue, Is.InRange(600, 900));
+            Assert.That(firstValue, Is.InRange(400, 600));
         }
         finally { Random.state = state; }
     }
 
     [Test]
-    public void MinionOnlyChangesItsOwnSpellAndNeverRollsSpellCost()
+    public void MinionCanUpgradeItsOwnSpellValuesAndCostWithoutChangingTheTemplate()
     {
         var spell = Card<SpellCardData>(
             new CardUpgradeData { Parameter = CardUpgradeType.Value1, Scale = -2, Limit = 1 },
-            new CardUpgradeData { Parameter = CardUpgradeType.Cost, Scale = -1 });
+            new CardUpgradeData { Parameter = CardUpgradeType.Cost, Scale = -1, Limit = 2 });
         spell.Values = new() { 4 };
-        var minion = Card<MinionCardData>(new CardUpgradeData { Parameter = CardUpgradeType.Spells });
+        var minion = Card<MinionCardData>();
         minion.SpellsList = new() { spell };
         var other = Object.Instantiate(minion);
         _cards.Add(other);
@@ -162,13 +214,17 @@ public class CardUpgradeTests
         Hero.SetBaseDeck(new() { minion, other });
         Assert.IsTrue(_shop.TryLevelUp(minion));
         Assert.IsTrue(_shop.TryLevelUp(minion));
+        Assert.IsTrue(_shop.TryLevelUp(minion));
         Assert.IsFalse(_shop.CanUpgrade(minion));
         _shop.ApplyPendingLevels(Hero);
         var upgraded = minion.SpellsList[0];
         _cards.Add(upgraded);
         Assert.AreEqual(1, upgraded.Values[0]);
-        Assert.AreEqual(2, upgraded.Level);
-        Assert.AreEqual(2, minion.Level);
+        Assert.AreEqual(2, upgraded.Cost);
+        Assert.AreEqual(3, minion.Cost);
+        Assert.AreEqual(3, spell.Cost);
+        Assert.AreEqual(3, upgraded.Level);
+        Assert.AreEqual(3, minion.Level);
         Assert.AreSame(spell, other.SpellsList[0]);
         Assert.AreEqual(4, spell.Values[0]);
         Assert.AreEqual(0, spell.Level);
