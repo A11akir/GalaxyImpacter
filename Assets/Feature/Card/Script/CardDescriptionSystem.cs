@@ -5,7 +5,7 @@ namespace Feature.Card.Script
 {
     public static class CardDescriptionSystem
     {
-        // {v1} displays Value1. {v1:+} repeats '+' once per upgrade.
+        // {v1} displays Value1. {v1:+} adds one '+' per level above the first.
         private static readonly Regex ValueToken = new Regex(@"\{v([1-9][0-9]*)(:\+)?\}");
 
         public static string GetDescription(SpellCardData card)
@@ -21,7 +21,8 @@ namespace Feature.Card.Script
                     return showUpgrades ? string.Empty : "?";
 
                 int value = values[number - 1];
-                return showUpgrades ? new string('+', System.Math.Max(0, value)) : value.ToString();
+                if (!showUpgrades) return value.ToString();
+                return value > 1 ? new string('+', value - 1) : string.Empty;
             });
         }
     }

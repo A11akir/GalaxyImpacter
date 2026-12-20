@@ -37,6 +37,19 @@ public class CardUpgradeTests
         _cards.Clear();
     }
 
+    [TestCase(0, "")]
+    [TestCase(1, "")]
+    [TestCase(2, "+")]
+    [TestCase(3, "++")]
+    [TestCase(4, "+++")]
+    public void DescriptionShowsPlusesOnlyAboveFirstLevel(int level, string suffix)
+    {
+        var spell = Card<SpellCardData>();
+        spell.Values = new() { 5, 1, level };
+        spell.Description = "{v1} Attack{v3:+} ({v3})";
+        Assert.AreEqual($"5 Attack{suffix} ({level})", CardDescriptionSystem.GetDescription(spell));
+    }
+
     private T Card<T>(params CardUpgradeData[] rules) where T : CardStatsData
     {
         var card = ScriptableObject.CreateInstance<T>();
