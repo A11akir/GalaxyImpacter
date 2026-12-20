@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Reflection;
+using Feature.Battlefield.Script;
 using Feature.Card.Script;
 using Feature.CardEffect.Script;
 using Feature.CombatSystem;
@@ -75,6 +76,67 @@ public class DragonbornEffectTests
     private static void SetModifiers(AddCardsToHandEffect effect, params IGeneratedCardModifier[] modifiers) =>
         typeof(AddCardsToHandEffect).GetField("_modifiers", BindingFlags.NonPublic | BindingFlags.Instance)
             .SetValue(effect, new List<IGeneratedCardModifier>(modifiers));
+
+    [TestCase(SummonEffect.UpgradeType.Single, 5, 1, 0)]
+    [TestCase(SummonEffect.UpgradeType.MinionCount, 0, 0, 0)]
+    [TestCase(SummonEffect.UpgradeType.MinionCount, 3, 3, 0)]
+    [TestCase(SummonEffect.UpgradeType.MinionCount, 9, 6, 0)]
+    [TestCase(SummonEffect.UpgradeType.MinionLevel, 1, 2, 0)]
+    [TestCase(SummonEffect.UpgradeType.MinionLevel, 2, 2, 1)]
+    [TestCase(SummonEffect.UpgradeType.MinionLevel, 5, 2, 2)]
+    public void SummonScalesSecondValueAndTargetsEachPlacedCopy(
+        SummonEffect.UpgradeType mode, int value, int expectedCount, int upgrades)
+    {
+        var template = ScriptableObject.CreateInstance<MinionCardData>();
+        _assets.Add(template);
+        template.Health = 5;
+        ((List<CardUpgradeData>)template.Upgrades).Add(new CardUpgradeData
+            { Parameter = CardUpgradeType.Health, Limit = 7 });
+        var summon = new SummonEffect();
+        Set(summon, "filter", new CardPickFilter
+            { ClassSource = ClassSource.Manual, SpecificCard = new CardStatsData[] { template } });
+        if (mode != SummonEffect.UpgradeType.Single) Set(summon, "_upgradeType", mode);
+        Set(summon, "_minionCount", 2);
+        Set(summon, "_targetSummoned", true);
+        var side = _model.PlayerHero;
+        side.InitBoard();
+        var board = new BoardManager(_model, null);
+        var owners = new List<CardAndHealthEntityOwnerData>();
+        board.OnCardAdded += (card, index, player) =>
+        {
+            _assets.Add(card);
+            var owner = AddMinion(player);
+            owner.CardId = card.id;
+            owner.HealthValue = card.Health;
+            owners.Add(owner);
+        };
+        board.Subscribe(side);
+        var field = new GameObject("Summon test");
+        try
+        {
+            _ctx.BattlefieldSystem = field.AddComponent<BattlefieldSystem>();
+            Set(_ctx.BattlefieldSystem, "_boardManager", board);
+            Set(_ctx.BattlefieldSystem, "_upgradeSystem", _ctx.UpgradeSystem);
+            _ctx.CardData = Spell(1, new DamageEffect(), summon, new AddShieldEffect());
+            _ctx.CardData.Values.AddRange(new[] { value, 8 });
+            _ctx.CurrentEffectsList = _ctx.CardData.Effects;
+            CardEffect.ExecuteAll(_ctx, _ctx.CurrentEffectsList);
+            Assert.AreEqual(expectedCount, owners.Count);
+            foreach (var owner in owners)
+            {
+                Assert.AreEqual(5 + upgrades, owner.HealthValue);
+                Assert.AreEqual(8, owner.ShieldValue);
+            }
+            Assert.AreSame(_target, _ctx.Target);
+            Assert.AreEqual(0, _target.ShieldValue);
+            Assert.AreEqual(5, template.Health);
+            Assert.AreEqual(0, template.Level);
+        }
+        finally
+        {
+            Object.DestroyImmediate(field);
+        }
+    }
 
     [TestCase(0, 1, 0)]
     [TestCase(1, 1, 0)]

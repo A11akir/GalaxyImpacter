@@ -21,13 +21,21 @@ MonoBehaviour:
   _inCollection: 0
   _baseCost: 1
   _passiveCardEffects: []
-  _upgrades: []
+  _upgrades:
+  - Parameter: 0
+    Scale: 1
+    Weight: 100
+    Limit: -1
+  - Parameter: 1
+    Scale: 1
+    Weight: 100
+    Limit: -1
   id: 13560f32-9bb7-4d5c-8d29-f398b42e2937
   Origin: 0
-  _values: 01000000
+  _values: 0100000001000000
   _description: "\u041D\u0430\u043D\u043E\u0441\u0438\u0442 \u0432\u0441\u0435\u043C
     {v1} \u0443\u0440\u043E\u043D\u0430, \u0437\u0430\u0442\u0435\u043C \u043F\u0440\u0438\u0437\u043E\u0432\u0438\u0442\u0435
-    \u0441\u043B\u0443\u0447\u0430\u0439\u043D\u043E\u0435 common \u0441\u0443\u0449\u0435\u0441\u0442\u0432\u043E."
+    {v2} \u0441\u043B\u0443\u0447\u0430\u0439\u043D\u043E\u0435 common \u0441\u0443\u0449\u0435\u0441\u0442\u0432\u043E."
   _effects:
   - rid: 611418038760374273
   - rid: 611418038760374274

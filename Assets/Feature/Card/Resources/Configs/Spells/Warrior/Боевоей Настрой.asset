@@ -21,7 +21,11 @@ MonoBehaviour:
   _inCollection: 1
   _baseCost: 1
   _passiveCardEffects: []
-  _upgrades: []
+  _upgrades:
+  - Parameter: 0
+    Scale: 1
+    Weight: 100
+    Limit: -1
   id: e3698dfd-cdc1-482c-9ce9-e46d0fcb763f
   Origin: 0
   _values: 00000000
@@ -55,6 +59,8 @@ MonoBehaviour:
         _valueSource:
           rid: -2
         _modifiers: []
+        _upgradeType: 0
+        _cardCount: 1
         filter:
           ClassSource: 0
           ManualClass: 0
@@ -66,4 +72,4 @@ MonoBehaviour:
           - {fileID: 11400000, guid: a146e899aa42d46d78275d53ed170f41, type: 2}
           - {fileID: 11400000, guid: 092a57d1e9f554c59a76500c60140c9e, type: 2}
           - {fileID: 11400000, guid: 209308838c3664a44a9dd88bc1bd1a99, type: 2}
-          - {fileID: 0}
+          - {fileID: 11400000, guid: 79b0ffccb19c6444d8c7bcb316556fe1, type: 2}

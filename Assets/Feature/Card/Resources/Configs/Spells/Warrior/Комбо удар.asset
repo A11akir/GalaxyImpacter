@@ -21,10 +21,18 @@ MonoBehaviour:
   _inCollection: 1
   _baseCost: 1
   _passiveCardEffects: []
-  _upgrades: []
+  _upgrades:
+  - Parameter: 0
+    Scale: 1
+    Weight: 100
+    Limit: -1
+  - Parameter: 1
+    Scale: 1
+    Weight: 100
+    Limit: -1
   id: 708616cf-d9eb-45ef-9cbd-0fe01e862a54
   Origin: 0
-  _values: 030000000300000001000000
+  _values: 0300000001000000
   _description: "\u041F\u043E\u043B\u0443\u0447\u0438\u0442\u0435 \u0438 \u043D\u0430\u043D\u0435\u0441\u0438\u0442\u0435
     {v1} \u0447\u0438\u0441\u0442\u043E\u0433\u043E \u0443\u0440\u043E\u043D\u0430.
     \u041F\u043E\u043B\u0443\u0447\u0438\u0442\u0435 \u0432 \u0440\u0443\u043A\u0443
@@ -41,6 +49,10 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
+    - rid: 3209867438713995264
+      type: {class: CardValueSource, ns: Feature.CardEffect.Script, asm: Assembly-CSharp}
+      data:
+        Value: 0
     - rid: 4483225138484477952
       type: {class: DamageEffect, ns: Feature.CardEffect.Script, asm: Assembly-CSharp}
       data:
@@ -73,7 +85,7 @@ MonoBehaviour:
           SpecificCard: []
         _targetModifiers: []
         _valueSource:
-          rid: -2
+          rid: 3209867438713995264
         _damageType: 1
     - rid: 4483225138484477954
       type: {class: GenerateTemporaryHandCardEffect, ns: Feature.CardEffect.Script, asm: Assembly-CSharp}
@@ -92,6 +104,8 @@ MonoBehaviour:
         _valueSource:
           rid: -2
         _modifiers: []
+        _upgradeType: 0
+        _cardCount: 1
         filter:
           ClassSource: 0
           ManualClass: 0

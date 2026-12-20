@@ -21,13 +21,17 @@ MonoBehaviour:
   _inCollection: 0
   _baseCost: 1
   _passiveCardEffects: []
-  _upgrades: []
+  _upgrades:
+  - Parameter: 0
+    Scale: 1
+    Weight: 100
+    Limit: -1
   id: 5715eaa6-e6f7-405d-9d2d-5d4c0fd64c43
   Origin: 0
-  _values: 
+  _values: 01000000
   _description: "\u0412\u044B\u0431\u0440\u0430\u043D\u043D\u044B\u0439 \u0441\u043E\u044E\u0437\u043D\u0438\u043A
     \u043F\u043E\u043B\u0443\u0447\u0430\u0435\u0442 \u041A\u0430\u0432\u0430\u043B\u0435\u0440\u0438\u0439\u0441\u043A\u043E\u0435
-    \u043F\u0440\u0435\u0438\u043C\u0443\u0449\u0435\u0441\u0442\u0432\u043E."
+    \u043F\u0440\u0435\u0438\u043C\u0443\u0449\u0435\u0441\u0442\u0432\u043E{v1:+}."
   _effects:
   - rid: 611418038760374272
   _targetCheck:
@@ -55,6 +59,8 @@ MonoBehaviour:
         _valueSource:
           rid: -2
         _modifiers: []
+        _upgradeType: 1
+        _cardCount: 1
         filter:
           ClassSource: 0
           ManualClass: 0

@@ -1,6 +1,6 @@
 using System;
-using System.Linq;
 using Feature.GoogleSheets;
+using Sirenix.OdinInspector;
 using UnityEngine;
 
 namespace Feature.CardEffect.Script
@@ -14,6 +14,19 @@ namespace Feature.CardEffect.Script
     [Serializable]
     public class SummonEffect : CardEffect
     {
+        public enum UpgradeType
+        {
+            Single = 0,
+            MinionCount = 1,
+            MinionLevel = 2
+        }
+
+        [SerializeField, Tooltip("Single — одно существо без улучшений. Minion Count — Value задаёт количество. Minion Level — Value задаёт уровень: 1 — базовое существо, 2 — одно улучшение.")]
+        private UpgradeType _upgradeType;
+
+        [SerializeField, ShowIf(nameof(_upgradeType), UpgradeType.MinionLevel), Min(1)]
+        private int _minionCount = 1;
+
         [SerializeField] private CardPickFilter filter = new();
         [SerializeField] private bool _targetSummoned;
 
@@ -24,19 +37,37 @@ namespace Feature.CardEffect.Script
             var playerData = context.CasterSide ?? context.GameSessionModel.GetPlayerDataByOwner(context.Caster);
             if (playerData == null) return;
 
-            var minion = context.CardPoolPickSystem.Pick(filter, context) as MinionCardData;
-            if (minion == null) return;
+            int count = 1;
+            int upgrades = 0;
+            if (_upgradeType == UpgradeType.MinionCount)
+                count = GetValue(context);
+            else if (_upgradeType == UpgradeType.MinionLevel)
+            {
+                count = Mathf.Max(1, _minionCount);
+                int level = GetValue(context);
+                if (level > 1) upgrades = level - 1;
+            }
 
-            var spawned = context.BattlefieldSystem.SummonMinion(playerData, minion, context.CasterSlot);
+            for (int i = 0; i < count; i++)
+            {
+                var minion = context.CardPoolPickSystem.Pick(filter, context) as MinionCardData;
+                if (minion == null) break;
 
-            if (!_targetSummoned || spawned == null) return;
+                var spawned = context.BattlefieldSystem.SummonMinion(playerData, minion, context.CasterSlot, upgrades);
+                if (spawned == null) break;
+                if (!_targetSummoned) continue;
 
-            var savedTarget = context.Target;
-            context.Target = spawned;
-
-            ExecuteFollowingEffects(context, ControlledFollowingCount);
-
-            context.Target = savedTarget;
+                var savedTarget = context.Target;
+                try
+                {
+                    context.Target = spawned;
+                    ExecuteFollowingEffects(context, ControlledFollowingCount);
+                }
+                finally
+                {
+                    context.Target = savedTarget;
+                }
+            }
         }
     }
 }

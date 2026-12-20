@@ -25,6 +25,7 @@ namespace Feature.Battlefield.Script
         private TargetingSystem _targetingSystem;
         private HandViewSwitcher _handViewSwitcher;
         [Inject] private LazyInject<CardCastService> _castService;
+        [Inject] private CardUpgradeSystem _upgradeSystem;
         public BoardManager BoardManager => _boardManager;
 
         [Inject]
@@ -68,15 +69,18 @@ namespace Feature.Battlefield.Script
             PlaceMinion(playerData, (MinionCardData)cardData, slot);
         }
 
-        public CardAndHealthEntityOwnerData SummonMinion(GameSessionPlayerData playerData, MinionCardData template, int preferredSlot)
+        public CardAndHealthEntityOwnerData SummonMinion(GameSessionPlayerData playerData, MinionCardData template,
+            int preferredSlot, int upgradeCount = 0)
         {
             if (template == null) return null;
 
+            int slot = _boardManager.FindNearestFreeSlot(playerData, preferredSlot);
+            if (slot == -1) return null;
+
             var minion = Object.Instantiate(template);
             minion.id = System.Guid.NewGuid().ToString();
-
-            int slot = _boardManager.FindNearestFreeSlot(playerData, preferredSlot);
-
+            if (upgradeCount > 0)
+                _upgradeSystem.ApplyRandom(minion, upgradeCount);
 
             if (!PlaceMinion(playerData, minion, slot)) return null;
 
