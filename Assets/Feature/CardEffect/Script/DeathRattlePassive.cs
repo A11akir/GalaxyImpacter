@@ -22,6 +22,7 @@ namespace Feature.CardEffect.Script
         private CritSystem CritSystem;
         private GameSessionPlayerData CasterSide;
         private CalculateCardCostSystem CostSystem;
+        private CardUpgradeSystem UpgradeSystem;
         private Feature.PassiveEffect.GameEventDispatcher EventDispatcher;
 
         public DeathRattlePassive() => Duration = DurationType.Permanent;
@@ -35,6 +36,7 @@ namespace Feature.CardEffect.Script
             CardPoolPickSystem = context.CardPoolPickSystem;
             CritSystem = context.CritSystem;
             CostSystem = context.CostSystem;
+            UpgradeSystem = context.UpgradeSystem;
             EventDispatcher = context.EventDispatcher;
             CasterSide = context.GameSessionModel.GetPlayerDataByOwner(context.Target);
         }
@@ -57,6 +59,7 @@ namespace Feature.CardEffect.Script
                 CardPoolPickSystem = CardPoolPickSystem,
                 CritSystem = CritSystem,
                 CostSystem = CostSystem,
+                UpgradeSystem = UpgradeSystem,
                 EventDispatcher = EventDispatcher,
             };
 

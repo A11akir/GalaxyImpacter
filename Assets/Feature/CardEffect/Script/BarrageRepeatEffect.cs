@@ -31,6 +31,7 @@ namespace Feature.CardEffect.Script
                     ValueIndex = context.ValueIndex,
                     CritSystem = context.CritSystem,
                     CostSystem = context.CostSystem,
+                    UpgradeSystem = context.UpgradeSystem,
                     EventDispatcher = context.EventDispatcher,
                 };
 

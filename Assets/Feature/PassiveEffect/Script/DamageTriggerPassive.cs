@@ -27,6 +27,7 @@ namespace Feature.PassiveEffect.Script
         private CardPoolPickSystem _cardPoolPickSystem;
         private CritSystem _critSystem;
         private CalculateCardCostSystem _costSystem;
+        private CardUpgradeSystem _upgradeSystem;
         private GameEventDispatcher _eventDispatcher;
         private SpellCardData _cardData;
         private List<CardEffectBase> _effectsList;
@@ -40,6 +41,7 @@ namespace Feature.PassiveEffect.Script
             _cardPoolPickSystem = context.CardPoolPickSystem;
             _critSystem = context.CritSystem;
             _costSystem = context.CostSystem;
+            _upgradeSystem = context.UpgradeSystem;
             _eventDispatcher = context.EventDispatcher;
             _cardData = context.CardData;
             _effectsList = context.CurrentEffectsList;
@@ -69,6 +71,7 @@ namespace Feature.PassiveEffect.Script
                 CardPoolPickSystem = _cardPoolPickSystem,
                 CritSystem = _critSystem,
                 CostSystem = _costSystem,
+                UpgradeSystem = _upgradeSystem,
                 EventDispatcher = _eventDispatcher,
                 CurrentEffectsList = _effectsList
             };

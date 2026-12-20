@@ -6,6 +6,7 @@ namespace Feature.CardEffect.Script
     /// </summary>
     public interface IGeneratedCardModifier
     {
+        int ValueSlotCount { get; }
         void Execute(EffectContext context);
     }
 }

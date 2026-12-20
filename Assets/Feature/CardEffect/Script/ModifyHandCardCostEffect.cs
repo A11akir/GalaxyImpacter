@@ -17,12 +17,11 @@ namespace Feature.CardEffect.Script
         [FormerlySerializedAs("_query")] [SerializeField] private CardPickFilter filter = new();
         [SerializeField] private CostChangeDirection _direction;
 
+        int IGeneratedCardModifier.ValueSlotCount => ValueSlotCount;
+
         public override void Execute(EffectContext context)
         {
-            var values = context.CardData.Values;
-            if (values == null || context.ValueIndex >= values.Count) return;
-
-            int amount = values[context.ValueIndex];
+            int amount = GetValue(context);
             if (amount == 0) return;
 
             // Режим модификатора сгенерированной карты: вложен в GenerateTemporaryHandCardEffect.

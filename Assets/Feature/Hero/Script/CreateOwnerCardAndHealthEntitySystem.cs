@@ -27,6 +27,7 @@ namespace Feature.Hero.Script
         private readonly GameEventDispatcher  _gameEventDispatcher;
         private readonly CritSystem _critSystem;
         private readonly CalculateCardCostSystem _costSystem;
+        private readonly CardUpgradeSystem _upgradeSystem;
 
         private readonly Dictionary<CardAndHealthEntityOwnerData, EntityPresenter> _entityPresenters = new();
 
@@ -35,7 +36,8 @@ namespace Feature.Hero.Script
             DeckFillSystem deckFillSystem, HandViewSwitcher handViewSwitcher, HandFillSystem handFillSystem,
             EntityDeathSystem entityDeathSystem, HeroPowerSystem heroPowerSystem, HeroPowerPresenter heroPowerPresenter,
             CombatSystem.CombatSystem combatSystem, GameEventDispatcher gameEventDispatcher, CritSystem critSystem,
-            CalculateCardCostSystem costSystem)
+            CalculateCardCostSystem costSystem,
+            CardUpgradeSystem upgradeSystem)
         {
             _gameSessionModel = gameSessionModel;
             _chakraManagerSystem = chakraManagerSystem;
@@ -50,6 +52,7 @@ namespace Feature.Hero.Script
             _gameEventDispatcher = gameEventDispatcher;
             _critSystem = critSystem;
             _costSystem = costSystem;
+            _upgradeSystem = upgradeSystem;
             _entityDeathSystem.OnEntityDied += DisposeEntity;
         }
 
@@ -159,6 +162,7 @@ namespace Feature.Hero.Script
                             CardData = heroPower,
                             CritSystem = _critSystem,
                             CostSystem = _costSystem,
+                            UpgradeSystem = _upgradeSystem,
                             EventDispatcher = _gameEventDispatcher
                         });
                 }

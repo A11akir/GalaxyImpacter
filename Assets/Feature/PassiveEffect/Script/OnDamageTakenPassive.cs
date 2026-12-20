@@ -50,6 +50,7 @@ namespace Feature.PassiveEffect.Script
                     TurnEffectQueue = _origin.TurnEffectQueue,
                     CritSystem = _origin.CritSystem,
                     CostSystem = _origin.CostSystem,
+                    UpgradeSystem = _origin.UpgradeSystem,
                     EventDispatcher = _origin.EventDispatcher
                 });
             }

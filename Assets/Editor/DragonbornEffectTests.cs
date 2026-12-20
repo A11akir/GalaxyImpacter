@@ -32,11 +32,13 @@ public class DragonbornEffectTests
         var events = new GameEventDispatcher();
         _data = ScriptableObject.CreateInstance<GameData>();
         _assets.Add(_data);
+        var costs = new CalculateCardCostSystem();
         _ctx = new EffectContext
         {
             Caster = _caster, Target = _target, GameSessionModel = _model,
             CombatSystem = new CombatSystem(events, _model, new HealthReactionSystem(new ShieldSystem())),
             CritSystem = new CritSystem(), CardData = Spell(1), EventDispatcher = events,
+            CostSystem = costs, UpgradeSystem = new CardUpgradeSystem(costs),
             CardPoolPickSystem = new CardPoolPickSystem(_data)
         };
     }
@@ -69,6 +71,62 @@ public class DragonbornEffectTests
     // Поля SerializeReference, которые на реальных картах заполняются через инспектор.
     private static void Set(object obj, string field, object value) =>
         obj.GetType().GetField(field, BindingFlags.NonPublic | BindingFlags.Instance).SetValue(obj, value);
+
+    private static void SetModifiers(AddCardsToHandEffect effect, params IGeneratedCardModifier[] modifiers) =>
+        typeof(AddCardsToHandEffect).GetField("_modifiers", BindingFlags.NonPublic | BindingFlags.Instance)
+            .SetValue(effect, new List<IGeneratedCardModifier>(modifiers));
+
+    [TestCase(0, 0)]
+    [TestCase(1, 1)]
+    [TestCase(5, 2)]
+    public void GeneratedCopiesRollTheirOwnUpgradesBeforeEnteringHand(int requested, int expected)
+    {
+        var template = Spell(3);
+        template.BaseCost = 5;
+        ((List<CardUpgradeData>)template.Upgrades).Add(new CardUpgradeData { Limit = 5 });
+        var generate = new GenerateTemporaryHandCardEffect();
+        Set(generate, "filter", new CardPickFilter
+        {
+            ClassSource = ClassSource.Manual, SpecificCard = new CardStatsData[] { template }
+        });
+        var upgrade = new UpgradeCardEffect();
+        Set(upgrade, "_valueSource", new CardValueSource { Value = CardValueSource.Slot.Value3 });
+        SetModifiers(generate, upgrade, new ModifyHandCardCostEffect());
+        _ctx.CardData.Values = new() { 2, 1, requested };
+        _ctx.CardData.Level = 8;
+        generate.Execute(_ctx);
+
+        Assert.AreEqual(2, _target.CountCardsInHand);
+        foreach (SpellCardData copy in _target.CardsInHand.CurrentValue)
+        {
+            _assets.Add(copy);
+            Assert.AreEqual(expected, copy.Level);
+            Assert.AreEqual(3 + expected, copy.Values[0]);
+            Assert.AreEqual(4, copy.Cost);
+        }
+        Assert.AreNotSame(_assets[^1], _assets[^2]);
+        Assert.AreEqual(0, template.Level);
+        Assert.AreEqual(3, template.Values[0]);
+        Assert.IsNull(_ctx.TargetCard);
+    }
+
+    [Test]
+    public void DrawUpgradesOnlyHandCopyAndConsumesItsValueSlot()
+    {
+        var original = Spell(3);
+        ((List<CardUpgradeData>)original.Upgrades).Add(new CardUpgradeData());
+        _caster.SetBaseDeck(new List<CardStatsData> { original });
+        _caster.AddCardToDeck(original);
+        var draw = new DrawCardsEffect();
+        SetModifiers(draw, new UpgradeCardEffect());
+        _ctx.CardData.Values = new() { 1, 2, 7 };
+        CardEffect.ExecuteAll(_ctx, new CardEffect[] { draw, new AddShieldEffect() });
+        var copy = (SpellCardData)_caster.CardsInHand.CurrentValue[0];
+        _assets.Add(copy);
+        Assert.AreEqual(5, copy.Values[0]);
+        Assert.AreEqual(3, original.Values[0]);
+        Assert.AreEqual(7, _target.ShieldValue);
+    }
 
     [TestCase(CardValueSource.Slot.Value1)]
     [TestCase(CardValueSource.Slot.Value2)]
@@ -115,7 +173,7 @@ public class DragonbornEffectTests
         new DeckFillSystem(_data).InitializeDeck(_caster);
         Assert.IsEmpty(_caster.BaseDeck);
         new CardCastService(_model, null, _ctx.CombatSystem, _ctx.CardPoolPickSystem, _ctx.EventDispatcher,
-            null, _ctx.CritSystem, null).ApplySummonPassives(_caster);
+            null, _ctx.CritSystem, _ctx.CostSystem, _ctx.UpgradeSystem).ApplySummonPassives(_caster);
 
         _ctx.CombatSystem.DealDamage(_caster, 3, _target);
         Assert.AreEqual(1, _caster.ShieldValue);
@@ -274,7 +332,7 @@ public class DragonbornEffectTests
         _caster.ArmorValue = 2;
 
         new CardCastService(_model, null, _ctx.CombatSystem, _ctx.CardPoolPickSystem, _ctx.EventDispatcher,
-            null, _ctx.CritSystem, null).Cast(spell, _caster, null);
+            null, _ctx.CritSystem, _ctx.CostSystem, _ctx.UpgradeSystem).Cast(spell, _caster, null);
 
         Assert.IsEmpty(_caster.BaseDeck);
         Assert.IsNotNull(_caster.PassiveEffects.Find<DamageImmunityPassive>());
@@ -306,7 +364,7 @@ public class DragonbornEffectTests
         _caster.SetShield(shield);
 
         new CardCastService(_model, null, _ctx.CombatSystem, _ctx.CardPoolPickSystem, _ctx.EventDispatcher,
-            null, _ctx.CritSystem, null).Cast(spell, _caster, _target);
+            null, _ctx.CritSystem, _ctx.CostSystem, _ctx.UpgradeSystem).Cast(spell, _caster, _target);
 
         Assert.AreEqual(expectedHealth, _target.HealthValue);
     }

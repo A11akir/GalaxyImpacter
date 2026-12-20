@@ -19,6 +19,7 @@ namespace Feature.PassiveEffect.Script
         private GameSessionModel _gameSessionModel;
         private CardPoolPickSystem _cardPoolPickSystem;
         private CalculateCardCostSystem _costSystem;
+        private CardUpgradeSystem _upgradeSystem;
         private Feature.PassiveEffect.GameEventDispatcher _eventDispatcher;
 
         public void OnAppliedFromCard(EffectContext context)
@@ -28,6 +29,7 @@ namespace Feature.PassiveEffect.Script
             _gameSessionModel = context.GameSessionModel;
             _cardPoolPickSystem = context.CardPoolPickSystem;
             _costSystem = context.CostSystem;
+            _upgradeSystem = context.UpgradeSystem;
             _eventDispatcher = context.EventDispatcher;
         }
 
@@ -52,6 +54,7 @@ namespace Feature.PassiveEffect.Script
                 CardPoolPickSystem = _cardPoolPickSystem,
                 GameSessionModel = _gameSessionModel,
                 CostSystem = _costSystem,
+                UpgradeSystem = _upgradeSystem,
                 EventDispatcher = _eventDispatcher
             });
         }

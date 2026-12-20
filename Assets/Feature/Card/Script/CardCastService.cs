@@ -21,6 +21,7 @@ namespace Feature.Card.Script
         private readonly TurnTriggerEffectQueue _turnTriggerEffectQueue;
         private readonly CritSystem _critSystem;
         private readonly CalculateCardCostSystem _costSystem;
+        private readonly CardUpgradeSystem _upgradeSystem;
 
         public CardCastService(GameSessionModel gameSessionModel,
             BattlefieldSystem battlefieldSystem,
@@ -29,7 +30,8 @@ namespace Feature.Card.Script
             GameEventDispatcher eventDispatcher,
             TurnTriggerEffectQueue turnTriggerEffectQueue,
             CritSystem critSystem,
-            CalculateCardCostSystem costSystem)
+            CalculateCardCostSystem costSystem,
+            CardUpgradeSystem upgradeSystem)
         {
             _gameSessionModel = gameSessionModel;
             _battlefieldSystem = battlefieldSystem;
@@ -39,6 +41,7 @@ namespace Feature.Card.Script
             _turnTriggerEffectQueue = turnTriggerEffectQueue;
             _critSystem = critSystem;
             _costSystem = costSystem;
+            _upgradeSystem = upgradeSystem;
         }
 
         public bool CheckCanCast(CardStatsData card, CardAndHealthEntityOwnerData owner)
@@ -104,6 +107,7 @@ namespace Feature.Card.Script
                 TurnEffectQueue = _turnTriggerEffectQueue,
                 CritSystem = _critSystem,
                 CostSystem = _costSystem,
+                UpgradeSystem = _upgradeSystem,
                 EventDispatcher = _eventDispatcher,
             };
             Feature.CardEffect.Script.CardEffect.ExecuteAll(context, spell.Effects);

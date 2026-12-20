@@ -51,6 +51,7 @@ namespace Feature.CardEffect.Script
         public CritSystem CritSystem;
 
         public CalculateCardCostSystem CostSystem;
+        public CardUpgradeSystem UpgradeSystem;
 
         public GameEventDispatcher EventDispatcher;
     }

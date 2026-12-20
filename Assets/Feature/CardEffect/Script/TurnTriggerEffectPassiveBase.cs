@@ -21,6 +21,7 @@ namespace Feature.CardEffect.Script
         protected CritSystem CritSystem;
         protected GameSessionPlayerData CasterSide;
         protected CalculateCardCostSystem CostSystem;
+        protected CardUpgradeSystem UpgradeSystem;
         protected Feature.PassiveEffect.GameEventDispatcher EventDispatcher;
 
         public abstract TurnTriggerTiming Timing { get; }
@@ -36,6 +37,7 @@ namespace Feature.CardEffect.Script
             CardPoolPickSystem = context.CardPoolPickSystem;
             CritSystem = context.CritSystem;
             CostSystem = context.CostSystem;
+            UpgradeSystem = context.UpgradeSystem;
             EventDispatcher = context.EventDispatcher;
 
             // Сторона владельца пассивки — на случай, если он умрёт до триггера.
@@ -73,6 +75,7 @@ namespace Feature.CardEffect.Script
                 CardPoolPickSystem = CardPoolPickSystem,
                 CritSystem = CritSystem,
                 CostSystem = CostSystem,
+                UpgradeSystem = UpgradeSystem,
                 EventDispatcher = EventDispatcher,
             };
 

@@ -10,11 +10,26 @@ namespace Feature.CardEffect.Script
     {
         [SerializeReference] private List<IGeneratedCardModifier> _modifiers = new();
 
+        protected bool HasModifier<T>() where T : IGeneratedCardModifier =>
+            _modifiers.Exists(modifier => modifier is T);
+
+        protected override int ValueSlotCount
+        {
+            get
+            {
+                int slots = base.ValueSlotCount;
+                foreach (var modifier in _modifiers)
+                    slots += modifier?.ValueSlotCount ?? 0;
+                return slots;
+            }
+        }
+
         protected abstract CardStatsData GetCard(EffectContext context, CardAndHealthEntityOwnerData target);
 
-        public override void Execute(EffectContext context)
+        public override void Execute(EffectContext context) => AddCards(context, GetValue(context));
+
+        protected void AddCards(EffectContext context, int count, int? level = null)
         {
-            int count = GetValue(context);
             foreach (var target in ResolveTargets(context))
             {
                 if (target == null) continue;
@@ -23,24 +38,34 @@ namespace Feature.CardEffect.Script
                     var card = GetCard(context, target);
                     if (card == null) break;
 
-                    ApplyModifiers(context, card);
+                    if (level > 1)
+                        context.UpgradeSystem.ApplyRandom(card, level.Value - 1);
+
+                    ApplyModifiers(context, card, level.HasValue);
                     target.AddCardToHand(card, target.CountCardsInHand);
                 }
             }
         }
 
-        private void ApplyModifiers(EffectContext context, CardStatsData card)
+        private void ApplyModifiers(EffectContext context, CardStatsData card, bool levelAlreadySet)
         {
-            for (int i = 0; i < _modifiers.Count; i++)
+            int offset = base.ValueSlotCount;
+            foreach (var modifier in _modifiers)
             {
-                var modifier = _modifiers[i];
                 if (modifier == null) continue;
+                // В режиме Card Level не улучшаем карту дважды. Слоты остальных модификаторов сохраняем.
+                if (levelAlreadySet && modifier is UpgradeCardEffect)
+                {
+                    offset += modifier.ValueSlotCount;
+                    continue;
+                }
 
-                ExecuteInSlot(context, ValueSlotCount + i, slot =>
+                ExecuteInSlot(context, offset, slot =>
                 {
                     slot.TargetCard = card;
                     modifier.Execute(slot);
                 });
+                offset += modifier.ValueSlotCount;
             }
         }
     }

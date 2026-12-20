@@ -132,6 +132,17 @@ namespace Feature.Card.Script
             return true;
         }
 
+        public void ApplyRandom(CardStatsData card, int count)
+        {
+            if (count <= 0) return;
+
+            var results = new List<CardUpgradeResult>();
+            while (results.Count < count && TryRoll(card, results, out var result))
+                results.Add(result);
+
+            Apply(card, results);
+        }
+
         public void Apply(CardStatsData card, IReadOnlyList<CardUpgradeResult> results)
         {
             var minion = card as MinionCardData;

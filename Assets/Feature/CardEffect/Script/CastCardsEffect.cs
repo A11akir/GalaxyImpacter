@@ -80,6 +80,7 @@ namespace Feature.CardEffect.Script
                 TurnEffectQueue = ctx.TurnEffectQueue,
                 CritSystem = ctx.CritSystem,
                 CostSystem = ctx.CostSystem,
+                UpgradeSystem = ctx.UpgradeSystem,
                 EventDispatcher = ctx.EventDispatcher,
             };
 
