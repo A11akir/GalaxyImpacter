@@ -22,6 +22,7 @@ MonoBehaviour:
   _baseCost: 60
   _passiveCardEffects:
   - rid: 611417879363190797
+  _upgrades: []
   id: 30654443-6d89-45ae-9e74-15c080f932af
   Origin: 0
   _values: 08000000

@@ -21,6 +21,11 @@ MonoBehaviour:
   _inCollection: 0
   _baseCost: 1
   _passiveCardEffects: []
+  _upgrades:
+  - Parameter: 0
+    Scale: 1
+    Weight: 100
+    Limit: -1
   id: 4b6dd3b3-8e6e-4b6e-8d7f-ea4b43a9d1c4
   Origin: 0
   _values: 0300000003000000
@@ -36,6 +41,10 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
+    - rid: 3209867432025653252
+      type: {class: CardValueSource, ns: Feature.CardEffect.Script, asm: Assembly-CSharp}
+      data:
+        Value: 0
     - rid: 5245221698659680256
       type: {class: DamageEffect, ns: Feature.CardEffect.Script, asm: Assembly-CSharp}
       data:
@@ -68,5 +77,5 @@ MonoBehaviour:
           SpecificCard: []
         _targetModifiers: []
         _valueSource:
-          rid: -2
+          rid: 3209867432025653252
         _damageType: 1

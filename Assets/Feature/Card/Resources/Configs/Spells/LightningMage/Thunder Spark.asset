@@ -21,6 +21,7 @@ MonoBehaviour:
   _inCollection: 1
   _baseCost: 0
   _passiveCardEffects: []
+  _upgrades: []
   id: 11447e8d-45c2-484a-8d88-677b1a81f5eb
   Origin: 0
   _values: 010000000100000001000000

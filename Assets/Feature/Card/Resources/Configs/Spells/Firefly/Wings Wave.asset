@@ -21,11 +21,17 @@ MonoBehaviour:
   _inCollection: 0
   _baseCost: 1
   _passiveCardEffects: []
+  _upgrades:
+  - Parameter: 0
+    Scale: 1
+    Weight: 100
+    Limit: -1
   id: 30a5d020-28d1-4227-8be1-28b47fc858a3
   Origin: 0
   _values: 01000000
   _description: Take {v1} damage.
-  _effects: []
+  _effects:
+  - rid: 3209867432025653248
   _targetCheck:
     rid: -2
   _applyOnSummon: 0
@@ -34,3 +40,20 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
+    - rid: 3209867432025653248
+      type: {class: DamageEffect, ns: Feature.CardEffect.Script, asm: Assembly-CSharp}
+      data:
+        TargetSelection: 0
+        RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
+        _targetModifiers: []
+        _valueSource:
+          rid: -2
+        _damageType: 0

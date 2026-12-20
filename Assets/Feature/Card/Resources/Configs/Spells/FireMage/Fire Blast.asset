@@ -22,6 +22,19 @@ MonoBehaviour:
   _baseCost: 6
   _passiveCardEffects:
   - rid: 5943948389448941568
+  _upgrades:
+  - Parameter: 0
+    Scale: 3
+    Weight: 100
+    Limit: -1
+  - Parameter: 1
+    Scale: 2
+    Weight: 100
+    Limit: 2
+  - Parameter: 3
+    Scale: -2
+    Weight: 100
+    Limit: -1
   id: 522b2125-4709-404f-a52e-483d60ebf600
   Origin: 0
   _values: 0a00000001000000
