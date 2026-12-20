@@ -76,6 +76,62 @@ public class DragonbornEffectTests
         typeof(AddCardsToHandEffect).GetField("_modifiers", BindingFlags.NonPublic | BindingFlags.Instance)
             .SetValue(effect, new List<IGeneratedCardModifier>(modifiers));
 
+    [TestCase(0, 1, 0)]
+    [TestCase(1, 1, 0)]
+    [TestCase(2, 1, 1)]
+    [TestCase(3, 2, 2)]
+    [TestCase(6, 1, 2)]
+    public void CardLevelUsesFixedCountAndRollsOnlyAboveLevelOne(int level, int count, int upgrades)
+    {
+        var template = Spell(3);
+        template.BaseCost = 5;
+        ((List<CardUpgradeData>)template.Upgrades).Add(new CardUpgradeData { Limit = 5 });
+        var generate = new GenerateTemporaryHandCardEffect();
+        Set(generate, "filter", new CardPickFilter
+        {
+            ClassSource = ClassSource.Manual, SpecificCard = new CardStatsData[] { template }
+        });
+        Set(generate, "_upgradeType", GenerateTemporaryHandCardEffect.UpgradeType.CardLevel);
+        Set(generate, "_cardCount", count);
+        Set(generate, "_valueSource", new CardValueSource { Value = CardValueSource.Slot.Value3 });
+        SetModifiers(generate, new ModifyHandCardCostEffect());
+        _ctx.CardData.Values = new() { 1, 7, level };
+        CardEffect.ExecuteAll(_ctx, new CardEffect[] { generate, new AddShieldEffect() });
+
+        Assert.AreEqual(count, _target.CountCardsInHand);
+        foreach (SpellCardData copy in _target.CardsInHand.CurrentValue)
+        {
+            _assets.Add(copy);
+            Assert.AreEqual(upgrades, copy.Level);
+            Assert.AreEqual(3 + upgrades, copy.Values[0]);
+            Assert.AreEqual(4, copy.Cost);
+        }
+        Assert.AreEqual(7, _target.ShieldValue);
+        Assert.AreEqual(3, template.Values[0]);
+    }
+
+    [Test]
+    public void CardLevelSkipsDuplicateUpgradeButPreservesDiscountSlot()
+    {
+        var template = Spell(3);
+        template.BaseCost = 5;
+        ((List<CardUpgradeData>)template.Upgrades).Add(new CardUpgradeData());
+        var generate = new GenerateTemporaryHandCardEffect();
+        Set(generate, "filter", new CardPickFilter
+        {
+            ClassSource = ClassSource.Manual, SpecificCard = new CardStatsData[] { template }
+        });
+        Set(generate, "_upgradeType", GenerateTemporaryHandCardEffect.UpgradeType.CardLevel);
+        SetModifiers(generate, new UpgradeCardEffect(), new ModifyHandCardCostEffect());
+        _ctx.CardData.Values = new() { 2, 3, 1 };
+        generate.Execute(_ctx);
+        Assert.AreEqual(1, _target.CountCardsInHand);
+        var copy = _target.CardsInHand.CurrentValue[0];
+        _assets.Add(copy);
+        Assert.AreEqual(1, copy.Level);
+        Assert.AreEqual(4, copy.Cost);
+    }
+
     [TestCase(0, 0)]
     [TestCase(1, 1)]
     [TestCase(5, 2)]
