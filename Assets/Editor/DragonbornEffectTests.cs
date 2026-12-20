@@ -70,6 +70,36 @@ public class DragonbornEffectTests
     private static void Set(object obj, string field, object value) =>
         obj.GetType().GetField(field, BindingFlags.NonPublic | BindingFlags.Instance).SetValue(obj, value);
 
+    [TestCase(CardValueSource.Slot.Value1)]
+    [TestCase(CardValueSource.Slot.Value2)]
+    [TestCase(CardValueSource.Slot.Value3)]
+    public void CardValueSourceReadsAbsoluteSlot(CardValueSource.Slot slot)
+    {
+        _ctx.CardData.Values = new() { 2, 4, 6 };
+        _ctx.ValueIndex = 5;
+        var source = new CardValueSource { Value = slot };
+        Assert.AreEqual(_ctx.CardData.Values[(int)slot], source.GetValue(_ctx));
+    }
+
+    [Test]
+    public void SelfAndTargetShareUpgradedDamageWithoutConsumingTheNextSlot()
+    {
+        var self = new DamageEffect();
+        Set(self, "TargetSelection", TargetSelectionType.Self);
+        Set(self, "_valueSource", new CardValueSource { Value = CardValueSource.Slot.Value1 });
+        var spell = Spell(3, new DamageEffect(), self, new AddShieldEffect());
+        spell.Values.Add(7);
+        _ctx.CardData = Object.Instantiate(spell);
+        _assets.Add(_ctx.CardData);
+        new CardUpgradeSystem(new CalculateCardCostSystem()).Apply(_ctx.CardData,
+            new[] { new CardUpgradeResult(CardUpgradeType.Value1, 5, -1) });
+        CardEffect.ExecuteAll(_ctx, _ctx.CardData.Effects);
+        Assert.AreEqual(7, _caster.HealthValue);
+        Assert.AreEqual(7, _target.HealthValue);
+        Assert.AreEqual(7, _target.ShieldValue);
+        Assert.AreEqual(3, spell.Values[0]);
+    }
+
     [Test]
     public void ShieldReactsOnlyToHealthLossAndCanTriggerAgain()
     {
