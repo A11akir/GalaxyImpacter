@@ -21,7 +21,15 @@ MonoBehaviour:
   _inCollection: 0
   _baseCost: 0
   _passiveCardEffects: []
-  _upgrades: []
+  _upgrades:
+  - Parameter: 0
+    Scale: 1
+    Weight: 100
+    Limit: -1
+  - Parameter: 1
+    Scale: 1
+    Weight: 100
+    Limit: -1
   id: dc545c2f-e92e-4e56-bd6b-2a5affd2b86e
   Origin: 0
   _values: 0100000001000000
@@ -29,7 +37,8 @@ MonoBehaviour:
     \u0415\u0441\u043B\u0438 \u0443\u043D\u0438\u0447\u0442\u043E\u0436\u0430\u0435\u0442
     \u0441\u0443\u0449\u0435\u0441\u0442\u0432\u043E \u0431\u0435\u0440\u0435\u0442
     {v2} \u043A\u0430\u0440\u0442\u0443."
-  _effects: []
+  _effects:
+  - rid: 3209867462099337247
   _targetCheck:
     rid: -2
   _applyOnSummon: 0
@@ -38,3 +47,39 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
+    - rid: 3209867462099337247
+      type: {class: DealDamageLethalTrigger, ns: Feature.CardEffect.Script, asm: Assembly-CSharp}
+      data:
+        TargetSelection: 0
+        RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
+        _targetModifiers: []
+        _valueSource:
+          rid: -2
+        _damageType: 0
+        _onLethalEffects:
+        - rid: 3209867462099337248
+    - rid: 3209867462099337248
+      type: {class: DrawCardsEffect, ns: Feature.CardEffect.Script, asm: Assembly-CSharp}
+      data:
+        TargetSelection: 1
+        RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
+        _targetModifiers: []
+        _valueSource:
+          rid: -2
+        _modifiers: []

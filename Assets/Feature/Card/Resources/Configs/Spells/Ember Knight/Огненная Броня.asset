@@ -27,7 +27,8 @@ MonoBehaviour:
   _values: 
   _description: "\u041F\u043E\u043B\u0443\u0447\u0430\u0435\u0442 \u0437\u0434\u043E\u0440\u043E\u0432\u044C\u0435
     \u0440\u0430\u0432\u043D\u043E\u0439 \u041F\u0440\u043E\u0436\u0438\u0433\u0430\u043D\u0438\u044E."
-  _effects: []
+  _effects:
+  - rid: 3209867462099337244
   _targetCheck:
     rid: -2
   _applyOnSummon: 0
@@ -36,3 +37,22 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
+    - rid: 3209867462099337244
+      type: {class: AddHealthEffect, ns: Feature.CardEffect.Script, asm: Assembly-CSharp}
+      data:
+        TargetSelection: 1
+        RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
+        _targetModifiers: []
+        _valueSource:
+          rid: 3209867462099337245
+    - rid: 3209867462099337245
+      type: {class: FireBonusValueSource, ns: Feature.CardEffect.Script, asm: Assembly-CSharp}
+      data: 

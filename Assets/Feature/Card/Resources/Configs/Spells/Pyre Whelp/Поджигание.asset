@@ -21,7 +21,11 @@ MonoBehaviour:
   _inCollection: 0
   _baseCost: 3
   _passiveCardEffects: []
-  _upgrades: []
+  _upgrades:
+  - Parameter: 3
+    Scale: -1
+    Weight: 100
+    Limit: 1
   id: 0f35b217-facc-412c-a3b4-0cd8d345544a
   Origin: 0
   _values: 00000000
@@ -39,6 +43,10 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
+    - rid: 3209867462099337252
+      type: {class: CardValueSource, ns: Feature.CardEffect.Script, asm: Assembly-CSharp}
+      data:
+        Value: 0
     - rid: 4321123456789012341
       type: {class: CastCardsEffect, ns: Feature.CardEffect.Script, asm: Assembly-CSharp}
       data:
@@ -78,7 +86,7 @@ MonoBehaviour:
           SpecificCard: []
         _targetModifiers: []
         _valueSource:
-          rid: -2
+          rid: 3209867462099337252
         filter:
           ClassSource: 2
           ManualClass: 5
