@@ -43,6 +43,29 @@ namespace Feature.CardEffect.Script
 
         protected virtual int ValueSlotCount => _valueSource == null ? 1 : 0;
 
+        protected static int CountValueSlots(List<CardEffect> effects)
+        {
+            int count = 0;
+            foreach (var effect in effects)
+                count += effect?.ValueSlotCount ?? 1;
+            return count;
+        }
+
+        protected void ExecuteNestedEffects(EffectContext context, List<CardEffect> effects, int valueOffset)
+        {
+            if (effects.Count == 0) return;
+            var outerEffects = context.CurrentEffectsList;
+            try
+            {
+                context.CurrentEffectsList = effects;
+                ExecuteInSlot(context, valueOffset, slot => ExecuteAll(slot, effects, slot.ValueIndex));
+            }
+            finally
+            {
+                context.CurrentEffectsList = outerEffects;
+            }
+        }
+
         /// <summary>
         /// Выполняет следующие эффекты с учётом того, какие из них занимают слот Values.
         /// </summary>
@@ -98,12 +121,11 @@ namespace Feature.CardEffect.Script
         /// <summary>
         /// Выполняет эффекты по порядку, учитывая слоты Values и эффекты внутри контейнеров.
         /// </summary>
-        public static void ExecuteAll(EffectContext context, IReadOnlyList<CardEffect> effects)
+        public static void ExecuteAll(EffectContext context, IReadOnlyList<CardEffect> effects, int valueIndex = 0)
         {
             if (effects == null) return;
 
             int nextEffectIndex = 0;
-            int valueIndex = 0;
             for (int i = 0; i < effects.Count; i++)
             {
                 var effect = effects[i];

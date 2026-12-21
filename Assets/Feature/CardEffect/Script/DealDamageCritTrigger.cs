@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Feature.CardEffect.Script
@@ -7,7 +8,9 @@ namespace Feature.CardEffect.Script
     [Serializable]
     public class DealDamageCritTrigger : DamageEffect
     {
-        [SerializeReference] private CardEffect _onCritEffect;
+        [SerializeReference] private List<CardEffect> _onCritEffects = new();
+
+        protected override int ValueSlotCount => base.ValueSlotCount + CountValueSlots(_onCritEffects);
 
         public override void Execute(EffectContext context)
         {
@@ -25,9 +28,8 @@ namespace Feature.CardEffect.Script
                     _damageType);
             }
 
-            if (!isCrit || _onCritEffect == null) return;
-
-            ExecuteInSlot(context, 1, ctx => _onCritEffect.Execute(ctx));
+            if (isCrit)
+                ExecuteNestedEffects(context, _onCritEffects, base.ValueSlotCount);
         }
     }
 }

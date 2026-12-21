@@ -65,8 +65,8 @@ MonoBehaviour:
         _valueSource:
           rid: -2
         _damageType: 0
-        _onCritEffect:
-          rid: 611417879363190790
+        _onCritEffects:
+        - rid: 611417879363190790
     - rid: 611417879363190790
       type: {class: GenerateTemporaryHandCardEffect, ns: Feature.CardEffect.Script, asm: Assembly-CSharp}
       data:

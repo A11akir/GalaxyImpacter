@@ -77,6 +77,53 @@ public class DragonbornEffectTests
         typeof(AddCardsToHandEffect).GetField("_modifiers", BindingFlags.NonPublic | BindingFlags.Instance)
             .SetValue(effect, new List<IGeneratedCardModifier>(modifiers));
 
+    private void GuaranteeCrit()
+    {
+        var buff = new CritChanceBuff();
+        buff.AddBonus(100);
+        _caster.PassiveEffects.Add(buff);
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public void CritEffectsUseNestedSlotsAndLeaveTheNextEffectAtItsOwnValue(bool critical)
+    {
+        if (critical) GuaranteeCrit();
+        var trigger = new DealDamageCritTrigger();
+        var shared = new AddShieldEffect();
+        Set(shared, "TargetSelection", TargetSelectionType.Self);
+        Set(shared, "_valueSource", new CardValueSource { Value = CardValueSource.Slot.Value1 });
+        Set(trigger, "_onCritEffects", new List<CardEffect> { shared, new AddHealthEffect(), new AddShieldEffect() });
+        var following = new AddHealthEffect();
+        Set(following, "TargetSelection", TargetSelectionType.Self);
+        _ctx.CardData = Spell(1, trigger, following);
+        _ctx.CardData.Values.AddRange(new[] { 5, 8, 3 });
+        _ctx.CurrentEffectsList = _ctx.CardData.Effects;
+        CardEffect.ExecuteAll(_ctx, _ctx.CardData.Effects);
+        Assert.AreEqual(critical ? 16 : 11, _target.HealthValue);
+        Assert.AreEqual(critical ? 8 : 0, _target.ShieldValue);
+        Assert.AreEqual(critical ? 1 : 0, _caster.ShieldValue);
+        Assert.AreEqual(15, _caster.HealthValue);
+        Assert.AreSame(_ctx.CardData.Effects, _ctx.CurrentEffectsList);
+    }
+
+    [Test]
+    public void AttackSeriesStillGeneratesAFreeCopyOnCrit()
+    {
+        GuaranteeCrit();
+        _ctx.CardData = AssetDatabase.LoadAssetAtPath<SpellCardData>(
+            "Assets/Feature/Card/Resources/Configs/Spells/Warrior/Серия атак.asset");
+        _ctx.CurrentEffectsList = _ctx.CardData.Effects;
+        CardEffect.ExecuteAll(_ctx, _ctx.CardData.Effects);
+        // У сохранённого генератора TargetSelection = Target.
+        Assert.AreEqual(1, _target.CountCardsInHand);
+        var copy = _target.CardsInHand.CurrentValue[0];
+        _assets.Add(copy);
+        Assert.AreNotSame(_ctx.CardData, copy);
+        Assert.AreEqual(_ctx.CardData.Name, copy.Name);
+        Assert.AreEqual(0, copy.Cost);
+    }
+
     [TestCase(SummonEffect.UpgradeType.Single, 5, 1, 0)]
     [TestCase(SummonEffect.UpgradeType.MinionCount, 0, 0, 0)]
     [TestCase(SummonEffect.UpgradeType.MinionCount, 3, 3, 0)]
