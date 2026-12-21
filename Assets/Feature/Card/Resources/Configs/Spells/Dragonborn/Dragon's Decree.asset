@@ -21,12 +21,16 @@ MonoBehaviour:
   _inCollection: 1
   _baseCost: 1
   _passiveCardEffects: []
-  _upgrades: []
+  _upgrades:
+  - Parameter: 0
+    Scale: 1
+    Weight: 100
+    Limit: 4
   id: 987713f2-1f8b-48c6-b877-8d7f14773967
   Origin: 0
   _values: 0100000001000000
-  _description: "\u041F\u0440\u0438\u0437\u043E\u0432\u0438\u0442\u0435 {v1} \u0441\u043B\u0443\u0447\u0430\u0439\u043D\u043E\u0433\u043E
-    \u0434\u0440\u0430\u043A\u043E\u043D\u0430 \u0438 \u043F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u0435
+  _description: "\u041F\u0440\u0438\u0437\u043E\u0432\u0438\u0442\u0435  \u0441\u043B\u0443\u0447\u0430\u0439\u043D\u043E\u0433\u043E
+    \u0434\u0440\u0430\u043A\u043E\u043D\u0430{v1:+}\u0438 \u043F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u0435
     \u043D\u0430 \u043D\u0435\u0433\u043E \u0441\u043B\u0443\u0447\u0430\u0439\u043D\u0443\u044E
     \u0430\u0442\u0430\u043A\u0443."
   _effects:
@@ -56,6 +60,8 @@ MonoBehaviour:
         _targetModifiers: []
         _valueSource:
           rid: -2
+        _upgradeType: 1
+        _minionCount: 1
         filter:
           ClassSource: 0
           ManualClass: 0

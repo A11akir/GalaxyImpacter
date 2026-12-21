@@ -21,7 +21,11 @@ MonoBehaviour:
   _inCollection: 1
   _baseCost: 2
   _passiveCardEffects: []
-  _upgrades: []
+  _upgrades:
+  - Parameter: 3
+    Scale: -1
+    Weight: 100
+    Limit: 1
   id: 0a09dbaa-e7ab-49b0-a1e0-f306c0582af9
   Origin: 0
   _values: 01000000
