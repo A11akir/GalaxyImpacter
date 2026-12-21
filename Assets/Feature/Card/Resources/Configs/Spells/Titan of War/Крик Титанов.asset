@@ -21,14 +21,20 @@ MonoBehaviour:
   _inCollection: 0
   _baseCost: 2
   _passiveCardEffects: []
-  _upgrades: []
+  _upgrades:
+  - Parameter: 0
+    Scale: 2
+    Weight: 100
+    Limit: 1
   id: 8916376d-2b84-444f-b83d-d7d9f18d6fdd
   Origin: 0
-  _values: 0500000005000000
+  _values: 05000000
   _description: "\u041E\u0442\u043D\u0438\u043C\u0430\u0435\u0442 {v1} \u0437\u0434\u043E\u0440\u043E\u0432\u044C\u044F
-    \u0438 \u0434\u0430\u0435\u0442 {v2} \u0437\u0434\u043E\u0440\u043E\u0432\u044C\u044F
+    \u0438 \u0434\u0430\u0435\u0442 {v1} \u0437\u0434\u043E\u0440\u043E\u0432\u044C\u044F
     \u0432\u0441\u0435\u043C \u043F\u0440\u043E\u0447\u0438\u043C \u0441\u043E\u044E\u0437\u043D\u0438\u043A\u0430\u043C."
-  _effects: []
+  _effects:
+  - rid: 3209867462099337240
+  - rid: 3209867462099337241
   _targetCheck:
     rid: -2
   _applyOnSummon: 0
@@ -37,3 +43,40 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
+    - rid: 3209867462099337240
+      type: {class: DamageEffect, ns: Feature.CardEffect.Script, asm: Assembly-CSharp}
+      data:
+        TargetSelection: 1
+        RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
+        _targetModifiers: []
+        _valueSource:
+          rid: -2
+        _damageType: 0
+    - rid: 3209867462099337241
+      type: {class: AddHealthEffect, ns: Feature.CardEffect.Script, asm: Assembly-CSharp}
+      data:
+        TargetSelection: 7
+        RandomSingleTarget: 0
+        UseTargetFilter: 0
+        TargetFilter:
+          ClassSource: 0
+          ManualClass: 0
+          CardType: 0
+          RaritySource: 0
+          ManualRarities: 
+          SpecificCard: []
+        _targetModifiers: []
+        _valueSource:
+          rid: 3209867462099337242
+    - rid: 3209867462099337242
+      type: {class: CardValueSource, ns: Feature.CardEffect.Script, asm: Assembly-CSharp}
+      data:
+        Value: 0
