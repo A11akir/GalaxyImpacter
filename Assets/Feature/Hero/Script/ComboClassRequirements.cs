@@ -57,6 +57,25 @@ namespace Feature.Hero
             _                       => AllHeroClass.All
         };
 
+        // Для магазина и импорта сочетание специализаций — один класс, порядок не важен.
+        public static AllHeroClass? ResolveClass(List<AllHeroClass> specializations)
+        {
+            if (specializations == null || specializations.Count == 0) return null;
+            if (specializations.Count == 1) return specializations[0];
+
+            foreach (var pair in Requirements)
+            {
+                var required = pair.Value;
+                if (required.Count != specializations.Count) continue;
+
+                int i = 0;
+                while (i < required.Count && specializations.Contains(ToAllHeroClass(required[i])))
+                    i++;
+                if (i == required.Count) return ToAllHeroClass(pair.Key);
+            }
+            return null;
+        }
+
         public static bool IsUnlocked(HeroClassData classData, ComboHeroClass combo)
         {
             if (!Requirements.TryGetValue(combo, out var required)) return false;

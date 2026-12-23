@@ -201,28 +201,8 @@ namespace Feature.GoogleSheets
             if (cfg.Specialization == null || cfg.Specialization.Count == 0)
                 return spellsPath;
 
-            if (cfg.Specialization.Count == 1)
-                return $"{spellsPath}/{cfg.Specialization[0]}";
-
-            var combo = FindComboClass(cfg.Specialization);
-            return combo.HasValue
-                ? $"{spellsPath}/{combo.Value}"
-                : $"{spellsPath}/{cfg.Specialization[0]}";
-        }
-
-        private ComboHeroClass? FindComboClass(List<AllHeroClass> specializations)
-        {
-            foreach (var kvp in ComboClassRequirements.Requirements)
-            {
-                var required = kvp.Value;
-                if (required.Count != specializations.Count) continue;
-
-                bool matches = required.All(baseClass =>
-                    specializations.Contains(ComboClassRequirements.ToAllHeroClass(baseClass)));
-
-                if (matches) return kvp.Key;
-            }
-            return null;
+            var heroClass = ComboClassRequirements.ResolveClass(cfg.Specialization) ?? cfg.Specialization[0];
+            return $"{spellsPath}/{heroClass}";
         }
 
         private void EnsureFolderExists(string assetFolderPath)

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
+using Feature.Card.Script;
 using R3;
-using UnityEngine;
 
 namespace Feature.Hero
 {
@@ -15,23 +15,27 @@ namespace Feature.Hero
             return _classLevels[heroClass];
         }
 
-        public void RecalculateFromDeck(IEnumerable<CardStatsData> deck)
+        public static Dictionary<AllHeroClass, int> CountDeckClasses(IEnumerable<CardStatsData> deck)
         {
-            foreach (var key in _classLevels.Keys)
-                _classLevels[key].Value = 0;
-
+            var counts = new Dictionary<AllHeroClass, int>();
             foreach (var card in deck)
             {
-                if (card?.Specialization == null) continue;
-
-                foreach (var heroClass in card.Specialization)
-                {
-                    if (heroClass == AllHeroClass.All) continue;
-
-                    EnsureExists(heroClass);
-                    _classLevels[heroClass].Value++;
-                }
+                if (!card || card.Origin != CardOrigin.Permanent) continue;
+                var heroClass = ComboClassRequirements.ResolveClass(card.Specialization);
+                if (!heroClass.HasValue || heroClass == AllHeroClass.All) continue;
+                counts.TryGetValue(heroClass.Value, out int count);
+                counts[heroClass.Value] = count + 1;
             }
+            return counts;
+        }
+
+        public void RecalculateFromDeck(IEnumerable<CardStatsData> deck)
+        {
+            var counts = CountDeckClasses(deck);
+            foreach (var key in counts.Keys)
+                EnsureExists(key);
+            foreach (var pair in _classLevels)
+                pair.Value.Value = counts.TryGetValue(pair.Key, out int count) ? count : 0;
         }
 
         private void EnsureExists(AllHeroClass heroClass)

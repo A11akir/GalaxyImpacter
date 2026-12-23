@@ -36,17 +36,12 @@ namespace Feature.ShopGamePlay
     
         private void AddClassFromCard(CardStatsData card)
         {
-            var specs = card.Specialization;
-            if (specs == null || specs.Count == 0) return;
+            var heroClass = ComboClassRequirements.ResolveClass(card.Specialization);
+            if (!heroClass.HasValue || heroClass == AllHeroClass.All) return;
 
-            foreach (var heroClass in specs)
-            {
-                if (heroClass == AllHeroClass.All) continue;
-
-                _gameSessionModel.PlayerHero.HeroClassData.AddClass(heroClass);
-                _gameSessionModel.PlayerHero.HeroClassPurchaseCount
-                    .AddPurchase(heroClass, card.Rarity);
-            }
+            var player = _gameSessionModel.PlayerHero;
+            player.HeroClassData.AddClass(heroClass.Value);
+            player.HeroClassPurchaseCount.AddPurchase(heroClass.Value, card.Rarity);
         }
     }
 }

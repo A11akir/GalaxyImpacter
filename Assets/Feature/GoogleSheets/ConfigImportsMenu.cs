@@ -101,76 +101,20 @@ namespace Feature.GoogleSheets
             gameData.avatarCards.Clear();
             gameData.allCards.Clear();
 
-            var comboMap = new Dictionary<HashSet<AllHeroClass>, List<CardStatsData>>(HashSet<AllHeroClass>.CreateSetComparer())
-            {
-                { new HashSet<AllHeroClass> { AllHeroClass.FireMage,  AllHeroClass.WindMage },                                                      gameData.lightningMageCards },
-                { new HashSet<AllHeroClass> { AllHeroClass.FireMage,  AllHeroClass.EarthMage },                                                     gameData.metalMageCards },
-                { new HashSet<AllHeroClass> { AllHeroClass.WaterMage, AllHeroClass.Explorer },                                                      gameData.abyssLordCards },
-                { new HashSet<AllHeroClass> { AllHeroClass.WindMage,  AllHeroClass.Explorer },                                                      gameData.timeMageCards },
-                { new HashSet<AllHeroClass> { AllHeroClass.Assassin,  AllHeroClass.Alchemist },                                                     gameData.witcherCards },
-                { new HashSet<AllHeroClass> { AllHeroClass.Warrior,   AllHeroClass.FireMage },                                                      gameData.dragonbornCards },
-                { new HashSet<AllHeroClass> { AllHeroClass.EarthMage, AllHeroClass.WindMage },                                                      gameData.gravityMageCards },
-                { new HashSet<AllHeroClass> { AllHeroClass.Alchemist, AllHeroClass.Explorer,  AllHeroClass.Monster },                               gameData.supremeAlchemistCards },
-                { new HashSet<AllHeroClass> { AllHeroClass.Warrior,   AllHeroClass.Assassin,  AllHeroClass.Explorer },                              gameData.invincibleWandererCards },
-                { new HashSet<AllHeroClass> { AllHeroClass.Warrior,   AllHeroClass.Assassin,  AllHeroClass.Monster },                               gameData.absolutePredatorCards },
-                { new HashSet<AllHeroClass> { AllHeroClass.WaterMage, AllHeroClass.Warrior,   AllHeroClass.Monster,  AllHeroClass.Alchemist },       gameData.deathKingCards },
-                { new HashSet<AllHeroClass> { AllHeroClass.WindMage,  AllHeroClass.WaterMage, AllHeroClass.FireMage, AllHeroClass.EarthMage },       gameData.avatarCards },
-            };
-
-            var baseMap = new Dictionary<AllHeroClass, List<CardStatsData>>
-            {
-                { AllHeroClass.All,       gameData.baseCards },
-                { AllHeroClass.Alchemist, gameData.alchemistCards },
-                { AllHeroClass.Assassin,  gameData.assassinCards },
-                { AllHeroClass.EarthMage, gameData.earthMageCards },
-                { AllHeroClass.Explorer,  gameData.explorerCards },
-                { AllHeroClass.FireMage,  gameData.fireMageCards },
-                { AllHeroClass.Monster,   gameData.monsterCards },
-                { AllHeroClass.Warrior,   gameData.warriorCards },
-                { AllHeroClass.WaterMage, gameData.waterMageCards },
-                { AllHeroClass.WindMage,  gameData.windMageCards },
-            };
-
             foreach (var card in allCards)
             {
                 if (card == null) continue;
-
                 gameData.allCards.Add(card);
 
-                var specs = card.Specialization ?? new List<AllHeroClass>();
+                var specs = card.Specialization;
+                if (specs == null || specs.Count == 0) continue;
+                if (!card.InCollection && !(specs.Count == 1 && specs[0] == AllHeroClass.All)) continue;
 
-                if (specs.Count == 1 && specs[0] == AllHeroClass.All)
-                {
-                    gameData.baseCards.Add(card);
-                    continue;
-                }
-
-                if (!card.InCollection) continue;
-
-                if (specs.Count == 0) continue;
-
-                if (specs.Count == 1)
-                {
-                    if (baseMap.TryGetValue(specs[0], out var baseList))
-                        baseList.Add(card);
-                    continue;
-                }
-
-                var specSet = new HashSet<AllHeroClass>(specs);
-                bool matched = false;
-
-                foreach (var kvp in comboMap)
-                {
-                    if (kvp.Key.SetEquals(specSet))
-                    {
-                        kvp.Value.Add(card);
-                        matched = true;
-                        break;
-                    }
-                }
-
-                if (!matched)
-                    Debug.LogWarning($"No combo class for card '{card.Name}' specs: {string.Join(", ", specs)}");
+                var heroClass = ComboClassRequirements.ResolveClass(specs);
+                if (heroClass.HasValue && System.Enum.IsDefined(typeof(AllHeroClass), heroClass.Value))
+                    gameData.GetCardsByClass(heroClass.Value).Add(card);
+                else
+                    Debug.LogWarning($"No class for card '{card.Name}' specs: {string.Join(", ", specs)}");
             }
 
             EditorUtility.SetDirty(gameData);
