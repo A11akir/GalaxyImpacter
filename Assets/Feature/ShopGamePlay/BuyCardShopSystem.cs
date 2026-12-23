@@ -8,6 +8,7 @@ namespace Feature.ShopGamePlay
     public class BuyCardShopSystem
     {
         private readonly GameSessionModel _gameSessionModel;
+        public event System.Action<CardStatsData> BeforePurchase;
 
         public BuyCardShopSystem(GameSessionModel gameSessionModel)
         {
@@ -16,6 +17,7 @@ namespace Feature.ShopGamePlay
 
         public void BuyCard(CardStatsData card)
         {
+            BeforePurchase?.Invoke(card);
             AddCardToDeck(card);
         }
 

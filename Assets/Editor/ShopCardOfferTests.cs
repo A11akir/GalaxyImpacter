@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Feature.Card.Script;
 using Feature.Data;
+using Feature.DevTools;
 using Feature.GameSessionData;
 using Feature.GoogleSheets;
 using Feature.Hero;
@@ -96,6 +97,51 @@ public class ShopCardOfferTests
         Assert.AreEqual(100, weights[heroClass].Common);
         Assert.AreEqual(27, weights[heroClass].Hidden);
         Assert.AreEqual(0, _player.HeroClassPurchaseCount.GetPurchaseCount(AllHeroClass.All, CardRarity.Common));
+    }
+
+    [Test]
+    public void ShopOddsMatchIndividualCardsAndSixSlotsWithoutRollingOffers()
+    {
+        StartAs(AllHeroClass.FireMage);
+        var state = Random.state;
+        var odds = new ShopOddsSnapshot(_offers, _offers.GetClassWeights());
+        double fire = 13d / 93;
+        double common = fire * 100 / 127;
+        var card = _data.GetCardsByClass(AllHeroClass.FireMage).First(c => c.Rarity == CardRarity.Common);
+        Assert.AreEqual(fire, odds.ClassChance(AllHeroClass.FireMage), 1e-7);
+        Assert.AreEqual(common, odds.RarityChance(AllHeroClass.FireMage, CardRarity.Common), 1e-7);
+        Assert.AreEqual(fire - common, odds.RarityChance(AllHeroClass.All, CardRarity.Hidden), 1e-7);
+        Assert.AreEqual(common / 3, odds.CardChance(card), 1e-7);
+        Assert.AreEqual(1 - System.Math.Pow(1 - common / 3, 6), ShopOddsSnapshot.PerRefresh(odds.CardChance(card)), 1e-7);
+        Assert.AreEqual(1, _templates.OfType<CardStatsData>().Sum(odds.CardChance), 1e-7);
+        Assert.AreEqual(state, Random.state);
+    }
+
+    [Test]
+    public void LastPurchaseComparisonCapturesTheExactPointWhereDragonbornOpens()
+    {
+        StartAs(AllHeroClass.FireMage);
+        ShopOddsSnapshot before = null;
+        _shop.BeforePurchase += card => before = new ShopOddsSnapshot(_offers, _offers.GetClassWeights());
+        Buy(AllHeroClass.Warrior, 3);
+        var after = new ShopOddsSnapshot(_offers, _offers.GetClassWeights());
+        Assert.AreEqual(12, before.Weights[AllHeroClass.Warrior].ClassWeight);
+        Assert.AreEqual(0, before.ClassChance(AllHeroClass.Dragonborn));
+        var dragon = _data.dragonbornCards.First(c => c.Rarity == CardRarity.Hidden);
+        Assert.AreEqual(0, before.CardChance(dragon));
+        Assert.Greater(after.CardChance(dragon), 0);
+        Assert.AreEqual(after.ClassChance(AllHeroClass.Dragonborn), after.CardChance(dragon), 1e-7);
+    }
+
+    [Test]
+    public void OddsIncludeFallbackToTheRarityActuallyOffered()
+    {
+        StartAs(AllHeroClass.FireMage);
+        _data.GetCardsByClass(AllHeroClass.FireMage).RemoveAll(c => c.Rarity == CardRarity.Hidden);
+        var odds = new ShopOddsSnapshot(_offers, _offers.GetClassWeights());
+        Assert.AreEqual(0, odds.RarityChance(AllHeroClass.All, CardRarity.Hidden));
+        Assert.AreEqual(1, odds.RarityChance(AllHeroClass.All, CardRarity.Common), 1e-7);
+        Assert.AreEqual(13d / 93, odds.RarityChance(AllHeroClass.FireMage, CardRarity.Common), 1e-7);
     }
 
     [Test]

@@ -17,6 +17,19 @@ namespace Feature.ShopGamePlay
         // Вес Hidden в общем розыгрыше классов, до деления на суммарный вес магазина.
         public float HiddenOfferWeight => ClassWeight * Hidden / Total;
 
+        public float RarityChance(CardRarity rarity)
+        {
+            int weight = rarity switch
+            {
+                CardRarity.Common => Common,
+                CardRarity.Hidden => Hidden,
+                CardRarity.Anomalous => Anomalous,
+                CardRarity.Primordial => Primordial,
+                _ => 0
+            };
+            return Total > 0 ? (float)weight / Total : 0f;
+        }
+
         public ShopClassWeights(HeroClassPurchaseCount purchases, AllHeroClass heroClass, float? comboWeight = null)
         {
             int common = purchases.GetPurchaseCount(heroClass, CardRarity.Common);

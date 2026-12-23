@@ -12,8 +12,8 @@ namespace Feature.ShopGamePlay
     {
         private readonly GameData _gameData;
         private readonly GameSessionModel _gameSessionModel;
-        private const int OfferedCardsCount = 6;
-        private const int CardsPerComponent = 3;
+        public const int OfferedCardsCount = 6;
+        public const int CardsPerComponent = 3;
         private static readonly BaseHeroClass[] BaseClasses = (BaseHeroClass[])System.Enum.GetValues(typeof(BaseHeroClass));
 
         public ShopCardOfferSystem(GameData gameData, GameSessionModel gameSessionModel)
@@ -48,8 +48,8 @@ namespace Feature.ShopGamePlay
             {
                 var heroClass = RollClass(weights, total);
                 var rarity = weights[heroClass].RollRarity();
-                var card = PickCardByRarity(_gameData.GetCardsByClass(heroClass), rarity);
-                if (card) offers.Add(card);
+                var cards = GetCandidates(heroClass, rarity);
+                if (cards.Count > 0) offers.Add(cards[Random.Range(0, cards.Count)]);
             }
 
             return offers;
@@ -103,13 +103,13 @@ namespace Feature.ShopGamePlay
             return last;
         }
 
-        private static CardStatsData PickCardByRarity(List<CardStatsData> classCards, CardRarity rarity)
+        public List<CardStatsData> GetCandidates(AllHeroClass heroClass, CardRarity rarity)
         {
+            var classCards = _gameData.GetCardsByClass(heroClass);
             while (true)
             {
                 var cards = classCards.Where(c => c && c.Rarity == rarity).ToList();
-                if (cards.Count > 0) return cards[Random.Range(0, cards.Count)];
-                if (rarity == CardRarity.Common) return null;
+                if (cards.Count > 0 || rarity == CardRarity.Common) return cards;
                 rarity--;
             }
         }
