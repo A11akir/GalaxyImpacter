@@ -68,6 +68,9 @@ MonoBehaviour:
         _targetModifiers: []
         _valueSource:
           rid: -2
+        _scalingSettings:
+          UpgradeType: 0
+          Count: 1
         filter:
           ClassSource: 1
           ManualClass: 5
@@ -78,7 +81,6 @@ MonoBehaviour:
           - {fileID: 0}
           - {fileID: 0}
           - {fileID: 0}
-        _useCardValueAsCount: 0
     - rid: 5245221767112818701
       type: {class: RepeatEffect, ns: Feature.CardEffect.Script, asm: Assembly-CSharp}
       data:

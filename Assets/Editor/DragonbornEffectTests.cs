@@ -124,15 +124,15 @@ public class DragonbornEffectTests
         Assert.AreEqual(0, copy.Cost);
     }
 
-    [TestCase(SummonEffect.UpgradeType.Single, 5, 1, 0)]
-    [TestCase(SummonEffect.UpgradeType.MinionCount, 0, 0, 0)]
-    [TestCase(SummonEffect.UpgradeType.MinionCount, 3, 3, 0)]
-    [TestCase(SummonEffect.UpgradeType.MinionCount, 9, 6, 0)]
-    [TestCase(SummonEffect.UpgradeType.MinionLevel, 1, 2, 0)]
-    [TestCase(SummonEffect.UpgradeType.MinionLevel, 2, 2, 1)]
-    [TestCase(SummonEffect.UpgradeType.MinionLevel, 5, 2, 2)]
+    [TestCase(CardScalingMode.Single, 5, 1, 0)]
+    [TestCase(CardScalingMode.CardCount, 0, 0, 0)]
+    [TestCase(CardScalingMode.CardCount, 3, 3, 0)]
+    [TestCase(CardScalingMode.CardCount, 9, 6, 0)]
+    [TestCase(CardScalingMode.CardLevel, 1, 2, 0)]
+    [TestCase(CardScalingMode.CardLevel, 2, 2, 1)]
+    [TestCase(CardScalingMode.CardLevel, 5, 2, 2)]
     public void SummonScalesSecondValueAndTargetsEachPlacedCopy(
-        SummonEffect.UpgradeType mode, int value, int expectedCount, int upgrades)
+        CardScalingMode mode, int value, int expectedCount, int upgrades)
     {
         var template = ScriptableObject.CreateInstance<MinionCardData>();
         _assets.Add(template);
@@ -142,8 +142,7 @@ public class DragonbornEffectTests
         var summon = new SummonEffect();
         Set(summon, "filter", new CardPickFilter
             { ClassSource = ClassSource.Manual, SpecificCard = new CardStatsData[] { template } });
-        if (mode != SummonEffect.UpgradeType.Single) Set(summon, "_upgradeType", mode);
-        Set(summon, "_minionCount", 2);
+        Set(summon, "_scalingSettings", new CardScalingSettings { UpgradeType = mode, Count = 2 });
         Set(summon, "_targetSummoned", true);
         var side = _model.PlayerHero;
         side.InitBoard();
@@ -200,8 +199,7 @@ public class DragonbornEffectTests
         {
             ClassSource = ClassSource.Manual, SpecificCard = new CardStatsData[] { template }
         });
-        Set(generate, "_upgradeType", GenerateTemporaryHandCardEffect.UpgradeType.CardLevel);
-        Set(generate, "_cardCount", count);
+        Set(generate, "_scalingSettings", new CardScalingSettings { UpgradeType = CardScalingMode.CardLevel, Count = count });
         Set(generate, "_valueSource", new CardValueSource { Value = CardValueSource.Slot.Value3 });
         SetModifiers(generate, new ModifyHandCardCostEffect());
         _ctx.CardData.Values = new() { 1, 7, level };
@@ -230,7 +228,7 @@ public class DragonbornEffectTests
         {
             ClassSource = ClassSource.Manual, SpecificCard = new CardStatsData[] { template }
         });
-        Set(generate, "_upgradeType", GenerateTemporaryHandCardEffect.UpgradeType.CardLevel);
+        Set(generate, "_scalingSettings", new CardScalingSettings { UpgradeType = CardScalingMode.CardLevel });
         SetModifiers(generate, new UpgradeCardEffect(), new ModifyHandCardCostEffect());
         _ctx.CardData.Values = new() { 2, 3, 1 };
         generate.Execute(_ctx);
@@ -563,6 +561,37 @@ public class DragonbornEffectTests
         Assert.IsNull(_caster.PassiveEffects.Find<FireDamageBonusWatcher>());
     }
 
+    [TestCase(CardScalingMode.Single, 3, 1, 1)]
+    [TestCase(CardScalingMode.CardCount, 0, 0, 0)]
+    [TestCase(CardScalingMode.CardCount, 3, 3, 3)]
+    [TestCase(CardScalingMode.CardLevel, 0, 2, 2)]
+    [TestCase(CardScalingMode.CardLevel, 1, 2, 2)]
+    [TestCase(CardScalingMode.CardLevel, 3, 2, 6)]
+    [TestCase(CardScalingMode.CardLevel, 8, 2, 6)]
+    public void CastScalingUpgradesEachCopyBeforeResolvingDamage(
+        CardScalingMode mode, int value, int expectedCasts, int expectedDamage)
+    {
+        var attack = Spell(1, new DamageEffect());
+        attack.TargetType = TargetType.AnyTarget;
+        ((List<CardUpgradeData>)attack.Upgrades).Add(new CardUpgradeData { Limit = 3 });
+        var cast = new CastCardsEffect();
+        Set(cast, "filter", new CardPickFilter
+            { ClassSource = ClassSource.Manual, SpecificCard = new CardStatsData[] { attack } });
+        Set(cast, "_scalingSettings", new CardScalingSettings { UpgradeType = mode, Count = 2 });
+        Set(cast, "_valueSource", new CardValueSource { Value = CardValueSource.Slot.Value2 });
+        _ctx.CardData.Values = new() { 7, value };
+        var copies = new HashSet<CardStatsData>();
+        _ctx.EventDispatcher.Subscribe<DamageDealtInfo>(info =>
+        {
+            if (copies.Add(info.SourceCard)) _assets.Add(info.SourceCard);
+        });
+        cast.Execute(_ctx);
+        Assert.AreEqual(expectedCasts, copies.Count);
+        Assert.AreEqual(12 - expectedDamage, _target.HealthValue);
+        Assert.AreEqual(1, attack.Values[0]);
+        Assert.AreEqual(0, attack.Level);
+    }
+
     [Test]
     public void EruptionCastsOneWarriorAttackPerBonus()
     {
@@ -570,13 +599,12 @@ public class DragonbornEffectTests
         attack.TargetType = TargetType.AnyTarget;
         attack.Specialization.Add(AllHeroClass.Warrior);
         _data.warriorCards.Add(attack);
-        var cast = new CastCardsEffect();
-        Set(cast, "filter", new CardPickFilter
-        {
-            ClassSource = ClassSource.Manual, ManualClass = AllHeroClass.Warrior,
-            CardType = CardTypeFilter.AttackOnly, RaritySource = RaritySource.Any
-        });
-        Set(cast, "_valueSource", new FireBonusValueSource());
+        var template = AssetDatabase.LoadAssetAtPath<SpellCardData>(
+            "Assets/Feature/Card/Resources/Configs/Spells/Vulcan Imperator/Извержение клинков.asset");
+        _ctx.CardData = Object.Instantiate(template);
+        _assets.Add(_ctx.CardData);
+        var cast = (CastCardsEffect)_ctx.CardData.Effects[0];
+        Set(cast, "TargetSelection", TargetSelectionType.Target);
         _ctx.EventDispatcher.Subscribe<DamageDealtInfo>(info =>
         {
             if (info.SourceCard != null && !_assets.Contains(info.SourceCard))

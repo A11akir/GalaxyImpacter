@@ -104,8 +104,9 @@ MonoBehaviour:
         _valueSource:
           rid: -2
         _modifiers: []
-        _upgradeType: 0
-        _cardCount: 1
+        _scalingSettings:
+          UpgradeType: 1
+          Count: 1
         filter:
           ClassSource: 0
           ManualClass: 0

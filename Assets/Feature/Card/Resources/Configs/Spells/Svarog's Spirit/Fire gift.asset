@@ -66,6 +66,9 @@ MonoBehaviour:
           rid: -2
         _modifiers:
         - rid: 5245221654683451395
+        _scalingSettings:
+          UpgradeType: 1
+          Count: 1
         filter:
           ClassSource: 1
           ManualClass: 5

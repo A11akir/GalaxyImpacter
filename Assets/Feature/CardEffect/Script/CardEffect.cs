@@ -33,6 +33,21 @@ namespace Feature.CardEffect.Script
         protected int GetValue(EffectContext context) =>
             _valueSource != null ? _valueSource.GetValue(context) : context.ValueAtOrDefault(context.ValueIndex);
 
+        // Считываем Value один раз до первого применения, даже если источник меняется во время каста.
+        protected (int Count, int Upgrades) ResolveScaling(EffectContext context, CardScalingSettings settings)
+        {
+            switch (settings.UpgradeType)
+            {
+                case CardScalingMode.CardCount:
+                    return (Math.Max(0, GetValue(context)), 0);
+                case CardScalingMode.CardLevel:
+                    int level = GetValue(context);
+                    return (Math.Max(1, settings.Count), level > 1 ? level - 1 : 0);
+                default:
+                    return (1, 0);
+            }
+        }
+
         public abstract void Execute(EffectContext context);
 
         /// <summary>

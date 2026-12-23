@@ -1,6 +1,5 @@
 using System;
 using Feature.GoogleSheets;
-using Sirenix.OdinInspector;
 using UnityEngine;
 
 namespace Feature.CardEffect.Script
@@ -14,18 +13,7 @@ namespace Feature.CardEffect.Script
     [Serializable]
     public class SummonEffect : CardEffect
     {
-        public enum UpgradeType
-        {
-            Single = 0,
-            MinionCount = 1,
-            MinionLevel = 2
-        }
-
-        [SerializeField, Tooltip("Single — одно существо без улучшений. Minion Count — Value задаёт количество. Minion Level — Value задаёт уровень: 1 — базовое существо, 2 — одно улучшение.")]
-        private UpgradeType _upgradeType;
-
-        [SerializeField, ShowIf(nameof(_upgradeType), UpgradeType.MinionLevel), Min(1)]
-        private int _minionCount = 1;
+        [SerializeField] private CardScalingSettings _scalingSettings = new();
 
         [SerializeField] private CardPickFilter filter = new();
         [SerializeField] private bool _targetSummoned;
@@ -37,16 +25,7 @@ namespace Feature.CardEffect.Script
             var playerData = context.CasterSide ?? context.GameSessionModel.GetPlayerDataByOwner(context.Caster);
             if (playerData == null) return;
 
-            int count = 1;
-            int upgrades = 0;
-            if (_upgradeType == UpgradeType.MinionCount)
-                count = GetValue(context);
-            else if (_upgradeType == UpgradeType.MinionLevel)
-            {
-                count = Mathf.Max(1, _minionCount);
-                int level = GetValue(context);
-                if (level > 1) upgrades = level - 1;
-            }
+            var (count, upgrades) = ResolveScaling(context, _scalingSettings);
 
             for (int i = 0; i < count; i++)
             {

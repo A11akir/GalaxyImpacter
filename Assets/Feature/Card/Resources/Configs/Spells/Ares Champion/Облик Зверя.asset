@@ -68,8 +68,9 @@ MonoBehaviour:
           rid: -2
         _modifiers:
         - rid: 3209867462099337233
-        _upgradeType: 1
-        _cardCount: 1
+        _scalingSettings:
+          UpgradeType: 2
+          Count: 1
         filter:
           ClassSource: 2
           ManualClass: 16

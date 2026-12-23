@@ -81,6 +81,9 @@ MonoBehaviour:
         _targetModifiers: []
         _valueSource:
           rid: -2
+        _scalingSettings:
+          UpgradeType: 0
+          Count: 1
         filter:
           ClassSource: 1
           ManualClass: 5
@@ -88,4 +91,3 @@ MonoBehaviour:
           RaritySource: 0
           ManualRarities: 
           SpecificCard: []
-        _useCardValueAsCount: 0

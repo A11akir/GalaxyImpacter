@@ -54,6 +54,9 @@ MonoBehaviour:
         _targetModifiers: []
         _valueSource:
           rid: 2948347384806768650
+        _scalingSettings:
+          UpgradeType: 1
+          Count: 1
         filter:
           ClassSource: 1
           ManualClass: 7
@@ -61,7 +64,6 @@ MonoBehaviour:
           RaritySource: 2
           ManualRarities: 
           SpecificCard: []
-        _useCardValueAsCount: 0
     - rid: 2948347384806768650
       type: {class: FireBonusValueSource, ns: Feature.CardEffect.Script, asm: Assembly-CSharp}
       data: 

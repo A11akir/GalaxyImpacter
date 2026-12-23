@@ -16,20 +16,19 @@ namespace Feature.CardEffect.Script
     [Serializable]
     public class CastCardsEffect : CardEffect
     {
+        [SerializeField] private CardScalingSettings _scalingSettings = new();
         [FormerlySerializedAs("_query")] [SerializeField] private CardPickFilter filter = new();
-        [SerializeField] private bool _useCardValueAsCount;
         private const int MaxCastDepth = 16;
 
         public override void Execute(EffectContext ctx)
         {
             if (ctx.CastDepth >= MaxCastDepth) return;
-            // Снимок до первого каста. Старые карты без источника по-прежнему кастуют один раз.
-            int count = _valueSource != null || _useCardValueAsCount ? GetValue(ctx) : 1;
+            var (count, upgrades) = ResolveScaling(ctx, _scalingSettings);
             for (int i = 0; i < count && ctx.Caster.HealthValue > 0; i++)
-                CastOne(ctx);
+                CastOne(ctx, upgrades);
         }
 
-        private void CastOne(EffectContext ctx)
+        private void CastOne(EffectContext ctx, int upgrades)
         {
             var card = ctx.CardPoolPickSystem.PickInstance(filter, ctx);
             if (card == null) return;
@@ -39,13 +38,15 @@ namespace Feature.CardEffect.Script
                 var target = PickRandomTarget(spell, ctx);
                 if (target == null && spell.TargetType != TargetType.All && spell.TargetType != TargetType.BoardPlace)
                     return;
+                if (upgrades > 0) ctx.UpgradeSystem.ApplyRandom(spell, upgrades);
                 CastSpell(spell, ctx, target);
             }
             else if (card is MinionCardData)
             {
                 var playerData = ctx.GameSessionModel.GetPlayerDataByOwner(ctx.Caster);
-                if (playerData != null)
-                    ctx.BattlefieldSystem.AddCardInBattlefield(playerData, card);
+                if (playerData == null) return;
+                if (upgrades > 0) ctx.UpgradeSystem.ApplyRandom(card, upgrades);
+                ctx.BattlefieldSystem.AddCardInBattlefield(playerData, card);
             }
         }
 

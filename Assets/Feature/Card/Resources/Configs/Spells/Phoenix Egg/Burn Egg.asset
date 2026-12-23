@@ -84,6 +84,9 @@ MonoBehaviour:
         _targetModifiers: []
         _valueSource:
           rid: -2
+        _scalingSettings:
+          UpgradeType: 0
+          Count: 1
         filter:
           ClassSource: 0
           ManualClass: 0

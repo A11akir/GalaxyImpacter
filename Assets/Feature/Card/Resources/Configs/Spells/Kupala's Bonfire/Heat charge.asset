@@ -90,6 +90,9 @@ MonoBehaviour:
         _valueSource:
           rid: -2
         _modifiers: []
+        _scalingSettings:
+          UpgradeType: 1
+          Count: 1
         filter:
           ClassSource: 1
           ManualClass: 5

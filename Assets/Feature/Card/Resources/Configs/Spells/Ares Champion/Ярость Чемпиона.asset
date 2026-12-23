@@ -83,6 +83,9 @@ MonoBehaviour:
         _targetModifiers: []
         _valueSource:
           rid: -2
+        _scalingSettings:
+          UpgradeType: 0
+          Count: 1
         filter:
           ClassSource: 0
           ManualClass: 0
@@ -91,4 +94,3 @@ MonoBehaviour:
           ManualRarities: 
           SpecificCard:
           - {fileID: 11400000, guid: 678a40c29e7bc481c8900f716a3482db, type: 2}
-        _useCardValueAsCount: 0

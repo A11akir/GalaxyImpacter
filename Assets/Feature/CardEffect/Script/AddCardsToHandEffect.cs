@@ -28,7 +28,7 @@ namespace Feature.CardEffect.Script
 
         public override void Execute(EffectContext context) => AddCards(context, GetValue(context));
 
-        protected void AddCards(EffectContext context, int count, int? level = null)
+        protected void AddCards(EffectContext context, int count, int? upgrades = null)
         {
             foreach (var target in ResolveTargets(context))
             {
@@ -38,10 +38,10 @@ namespace Feature.CardEffect.Script
                     var card = GetCard(context, target);
                     if (card == null) break;
 
-                    if (level > 1)
-                        context.UpgradeSystem.ApplyRandom(card, level.Value - 1);
+                    if (upgrades > 0)
+                        context.UpgradeSystem.ApplyRandom(card, upgrades.Value);
 
-                    ApplyModifiers(context, card, level.HasValue);
+                    ApplyModifiers(context, card, upgrades.HasValue);
                     target.AddCardToHand(card, target.CountCardsInHand);
                 }
             }

@@ -63,6 +63,9 @@ MonoBehaviour:
         _targetModifiers: []
         _valueSource:
           rid: -2
+        _scalingSettings:
+          UpgradeType: 0
+          Count: 1
         filter:
           ClassSource: 2
           ManualClass: 5
@@ -70,7 +73,6 @@ MonoBehaviour:
           RaritySource: 2
           ManualRarities: 
           SpecificCard: []
-        _useCardValueAsCount: 0
     - rid: 4321123456789012342
       type: {class: CastCardsEffect, ns: Feature.CardEffect.Script, asm: Assembly-CSharp}
       data:
@@ -87,6 +89,9 @@ MonoBehaviour:
         _targetModifiers: []
         _valueSource:
           rid: 3209867462099337252
+        _scalingSettings:
+          UpgradeType: 1
+          Count: 1
         filter:
           ClassSource: 2
           ManualClass: 5
@@ -94,4 +99,3 @@ MonoBehaviour:
           RaritySource: 2
           ManualRarities: 
           SpecificCard: []
-        _useCardValueAsCount: 0
