@@ -174,6 +174,28 @@ public class ShopCardOfferTests
     }
 
     [Test]
+    public void EachComboPurchaseAddsOneOnlyToItsOwnClassWeight()
+    {
+        StartAs(AllHeroClass.FireMage);
+        Buy(AllHeroClass.FireMage, 5);
+        Buy(AllHeroClass.Warrior, 3);
+        var before = new ShopOddsSnapshot(_offers, _offers.GetClassWeights());
+
+        foreach (var rarity in new[] { CardRarity.Hidden, CardRarity.Anomalous, CardRarity.Primordial })
+        {
+            Buy(AllHeroClass.Dragonborn, 1, rarity);
+            var after = new ShopOddsSnapshot(_offers, _offers.GetClassWeights());
+            foreach (var pair in before.Weights)
+            {
+                int bonus = pair.Key == AllHeroClass.Dragonborn ? 1 : 0;
+                Assert.AreEqual(pair.Value.ClassWeight + bonus, after.Weights[pair.Key].ClassWeight, 1e-6);
+            }
+            Assert.Greater(after.ClassChance(AllHeroClass.Dragonborn), before.ClassChance(AllHeroClass.Dragonborn));
+            before = after;
+        }
+    }
+
+    [Test]
     public void HigherRaritiesReduceTheHiddenShareAndCommonProgressStopsAtTen()
     {
         StartAs(AllHeroClass.FireMage);

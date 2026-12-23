@@ -37,7 +37,8 @@ namespace Feature.ShopGamePlay
             int anomalous = purchases.GetPurchaseCount(heroClass, CardRarity.Anomalous);
             int primordial = purchases.GetPurchaseCount(heroClass, CardRarity.Primordial);
 
-            ClassWeight = comboWeight ?? (10 + common + hidden + anomalous + primordial);
+            int purchaseCount = common + hidden + anomalous + primordial;
+            ClassWeight = (comboWeight ?? 10f) + purchaseCount;
             Common = comboWeight.HasValue ? 0 : 100;
             Hidden = comboWeight.HasValue ? 100 : CalculateRarityWeight(common);
             Anomalous = CalculateRarityWeight(hidden);
