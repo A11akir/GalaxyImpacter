@@ -3,6 +3,8 @@ using System.Linq;
 using Feature.Data;
 using Feature.GameSessionData;
 using Feature.HandLogic;
+using Feature.Hero;
+using Feature.ShopGamePlay;
 using Sirenix.OdinInspector;
 using UnityEngine;
 using Zenject;
@@ -43,6 +45,40 @@ namespace Feature.DevTools
             index < _recentCards.Count && _recentCards[index] != null ? _recentCards[index].Name : "-";
 
 #if UNITY_EDITOR
+        [Button("Шансы магазина"), PropertyOrder(-10), DisableInEditorMode]
+        private void OpenShopOdds() => ShopOddsWindow.Open();
+
+        internal GameSessionPlayerData ShopPlayer => _gameSessionModel?.PlayerHero;
+        internal GameData ShopCatalog => _gameData;
+        internal ShopCardOfferSystem ShopOffers { get; private set; }
+        internal IReadOnlyDictionary<AllHeroClass, ShopClassWeights> BeforePurchase =>
+            _buyer == ShopPlayer ? _beforePurchase : null;
+        internal CardStatsData LastPurchase => _buyer == ShopPlayer ? _lastPurchase : null;
+        private GameSessionPlayerData _buyer;
+        private IReadOnlyDictionary<AllHeroClass, ShopClassWeights> _beforePurchase;
+        private CardStatsData _lastPurchase;
+        private BuyCardShopSystem _shop;
+
+        [Inject]
+        private void InitShopDebug(ShopCardOfferSystem offers, BuyCardShopSystem shop)
+        {
+            ShopOffers = offers;
+            _shop = shop;
+            _shop.BeforePurchase += CaptureShopWeights;
+        }
+
+        private void CaptureShopWeights(CardStatsData card)
+        {
+            _buyer = ShopPlayer;
+            _beforePurchase = ShopOffers.GetClassWeights();
+            _lastPurchase = card;
+        }
+
+        private void OnDestroy()
+        {
+            if (_shop != null) _shop.BeforePurchase -= CaptureShopWeights;
+        }
+
         private const string RecentCardsKey = "GalaxyImpacter.CheatPanel.RecentCards";
 
         private void OnEnable() => LoadRecentCards();

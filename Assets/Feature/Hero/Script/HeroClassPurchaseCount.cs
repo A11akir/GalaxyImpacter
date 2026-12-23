@@ -6,11 +6,11 @@ namespace Feature.Hero
     public class HeroClassPurchaseCount
     {
         private readonly Dictionary<(AllHeroClass, CardRarity), int> _purchasedCounts = new();
-        private bool _startingDeckCounted;
+        public bool StartingDeckCounted { get; private set; }
 
         public void IncludeStartingDeck(IReadOnlyList<CardStatsData> deck)
         {
-            if (_startingDeckCounted) return;
+            if (StartingDeckCounted) return;
             foreach (var card in deck)
             {
                 if (!card || card.Origin != CardOrigin.Permanent) continue;
@@ -18,7 +18,7 @@ namespace Feature.Hero
                 if (heroClass.HasValue && heroClass != AllHeroClass.All)
                     AddPurchase(heroClass.Value, card.Rarity);
             }
-            _startingDeckCounted = true;
+            StartingDeckCounted = true;
         }
 
         public void AddPurchase(AllHeroClass heroClass, CardRarity rarity)
