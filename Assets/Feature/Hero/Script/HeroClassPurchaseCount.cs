@@ -1,4 +1,3 @@
-// HeroClassPurchaseCount.cs — обновлённый с учётом редкости
 using System.Collections.Generic;
 using Feature.Card.Script;
 
@@ -7,6 +6,20 @@ namespace Feature.Hero
     public class HeroClassPurchaseCount
     {
         private readonly Dictionary<(AllHeroClass, CardRarity), int> _purchasedCounts = new();
+        private bool _startingDeckCounted;
+
+        public void IncludeStartingDeck(IReadOnlyList<CardStatsData> deck)
+        {
+            if (_startingDeckCounted) return;
+            foreach (var card in deck)
+            {
+                if (!card || card.Origin != CardOrigin.Permanent) continue;
+                var heroClass = ComboClassRequirements.ResolveClass(card.Specialization);
+                if (heroClass.HasValue && heroClass != AllHeroClass.All)
+                    AddPurchase(heroClass.Value, card.Rarity);
+            }
+            _startingDeckCounted = true;
+        }
 
         public void AddPurchase(AllHeroClass heroClass, CardRarity rarity)
         {

@@ -13,6 +13,8 @@ namespace Feature.ShopGamePlay
         private readonly GameData _gameData;
         private readonly GameSessionModel _gameSessionModel;
         private const int OfferedCardsCount = 6;
+        private const int CardsPerComponent = 3;
+        private static readonly BaseHeroClass[] BaseClasses = (BaseHeroClass[])System.Enum.GetValues(typeof(BaseHeroClass));
 
         public ShopCardOfferSystem(GameData gameData, GameSessionModel gameSessionModel)
         {
@@ -37,133 +39,79 @@ namespace Feature.ShopGamePlay
 
         public List<CardStatsData> GenerateCardOffers()
         {
-            var allBaseLists = _gameData.GetAllBaseClassCards();
-            var purchaseCount = _gameSessionModel.PlayerHero.HeroClassPurchaseCount;
-            var offers = new List<CardStatsData>();
+            var weights = GetClassWeights();
+            var offers = new List<CardStatsData>(OfferedCardsCount);
+            if (weights.Count == 0) return offers;
 
+            float total = weights.Values.Sum(entry => entry.ClassWeight);
             for (int i = 0; i < OfferedCardsCount; i++)
             {
-                int randomIndex = GetClassIndex(allBaseLists, purchaseCount);
-                var randomClassList = allBaseLists[randomIndex];
-                var randomClass = GetClassByIndex(randomIndex);
-
-                int commonPurchases = purchaseCount.GetPurchaseCount(randomClass, CardRarity.Common);
-                int hiddenPurchases = purchaseCount.GetPurchaseCount(randomClass, CardRarity.Hidden);
-                int anomalousPurchases = purchaseCount.GetPurchaseCount(randomClass, CardRarity.Anomalous);
-                int primordialPurchases = purchaseCount.GetPurchaseCount(randomClass, CardRarity.Primordial);
-
-                var rarity = RollRarity(commonPurchases, hiddenPurchases, anomalousPurchases, primordialPurchases);
-                var card = PickCardByRarity(randomClassList, randomClass, rarity);
-
+                var heroClass = RollClass(weights, total);
+                var rarity = weights[heroClass].RollRarity();
+                var card = PickCardByRarity(_gameData.GetCardsByClass(heroClass), rarity);
                 if (card) offers.Add(card);
             }
 
             return offers;
         }
 
-        private CardRarity RollRarity(
-            int commonPurchases,
-            int hiddenPurchases,
-            int anomalousPurchases,
-            int primordialPurchases)
+        public Dictionary<AllHeroClass, ShopClassWeights> GetClassWeights()
         {
-            int wCommon = 100;
-            int wHidden = CalculateRarityWeight(commonPurchases);
-            int wAnomalous = CalculateRarityWeight(hiddenPurchases);
-            int wPrimordial = CalculateRarityWeight(anomalousPurchases + primordialPurchases);
+            var player = _gameSessionModel.PlayerHero;
+            var purchases = player.HeroClassPurchaseCount;
+            var weights = new Dictionary<AllHeroClass, ShopClassWeights>();
 
-            int total = wCommon + wHidden + wAnomalous + wPrimordial;
-            int roll = Random.Range(0, total);
-
-            if (roll < wCommon) return CardRarity.Common;
-            if (roll < wCommon + wHidden) return CardRarity.Hidden;
-            if (roll < wCommon + wHidden + wAnomalous) return CardRarity.Anomalous;
-            return CardRarity.Primordial;
-        }
-
-        private int GetClassIndex(List<List<CardStatsData>> allBaseLists, HeroClassPurchaseCount purchaseCount)
-        {
-            var weights = new int[allBaseLists.Count];
-
-            for (int i = 0; i < allBaseLists.Count; i++)
+            foreach (var baseClass in BaseClasses)
             {
-                var heroClass = GetClassByIndex(i);
-                int totalPurchases =
-                    purchaseCount.GetPurchaseCount(heroClass, CardRarity.Common) +
-                    purchaseCount.GetPurchaseCount(heroClass, CardRarity.Hidden) +
-                    purchaseCount.GetPurchaseCount(heroClass, CardRarity.Anomalous) +
-                    purchaseCount.GetPurchaseCount(heroClass, CardRarity.Primordial);
-
-                weights[i] = 10 + totalPurchases;
+                if (baseClass == BaseHeroClass.All) continue;
+                var heroClass = ComboClassRequirements.ToAllHeroClass(baseClass);
+                if (_gameData.GetCardsByClass(heroClass).Count == 0) continue;
+                weights.Add(heroClass, new ShopClassWeights(purchases, heroClass));
             }
 
-            int total = weights.Sum();
-            int roll = Random.Range(0, total);
-
-            int cumulative = 0;
-            for (int i = 0; i < weights.Length; i++)
+            // Доступ определяется текущей колодой, прогресс редкости сохраняется на весь забег.
+            var counts = HeroClassLevel.CountDeckClasses(player.MainHeroEntity().BaseDeck);
+            foreach (var pair in ComboClassRequirements.Requirements)
             {
-                cumulative += weights[i];
-                if (roll < cumulative)
-                {
-                    return i;
-                }
+                var required = pair.Value;
+                if (required.Count != 2) continue;
+                var first = ComboClassRequirements.ToAllHeroClass(required[0]);
+                var second = ComboClassRequirements.ToAllHeroClass(required[1]);
+                if (!counts.TryGetValue(first, out int a) || a < CardsPerComponent ||
+                    !counts.TryGetValue(second, out int b) || b < CardsPerComponent) continue;
+                if (!weights.TryGetValue(first, out var firstWeights) ||
+                    !weights.TryGetValue(second, out var secondWeights)) continue;
+
+                var combo = ComboClassRequirements.ToAllHeroClass(pair.Key);
+                float weight = (firstWeights.HiddenOfferWeight + secondWeights.HiddenOfferWeight) / 2f;
+                if (weight <= 0 || _gameData.GetCardsByClass(combo).Count == 0) continue;
+                weights.Add(combo, new ShopClassWeights(purchases, combo, weight));
             }
-
-            return weights.Length - 1;
+            return weights;
         }
 
-        private CardStatsData PickCardByRarity(
-            List<CardStatsData> classCards,
-            AllHeroClass heroClass,
-            CardRarity rarity)
+        private static AllHeroClass RollClass(Dictionary<AllHeroClass, ShopClassWeights> weights, float total)
         {
-            var cards = classCards
-                .Where(c => c.Rarity == rarity)
-                .ToList();
-
-            if (cards.Count == 0)
+            float roll = Random.Range(0f, total);
+            var last = AllHeroClass.All;
+            foreach (var entry in weights)
             {
-                if (rarity == CardRarity.Primordial)
-                    return PickCardByRarity(classCards, heroClass, CardRarity.Anomalous);
-                if (rarity == CardRarity.Anomalous)
-                    return PickCardByRarity(classCards, heroClass, CardRarity.Hidden);
-                if (rarity == CardRarity.Hidden)
-                    return PickCardByRarity(classCards, heroClass, CardRarity.Common);
-
-                return null;
+                last = entry.Key;
+                roll -= entry.Value.ClassWeight;
+                if (roll < 0) return entry.Key;
             }
-
-            var card = cards[Random.Range(0, cards.Count)];
-            return card;
+            return last;
         }
 
-        private int CalculateRarityWeight(int purchaseCount)
+        private static CardStatsData PickCardByRarity(List<CardStatsData> classCards, CardRarity rarity)
         {
-            if (purchaseCount <= 0) return 0;
-
-            int weight = 0;
-            for (int i = 0; i < purchaseCount && i < 10; i++)
-                weight += 10 - i;
-
-            return weight;
-        }
-
-        private AllHeroClass GetClassByIndex(int index)
-        {
-            return index switch
+            while (true)
             {
-                0 => AllHeroClass.Alchemist,
-                1 => AllHeroClass.Assassin,
-                2 => AllHeroClass.EarthMage,
-                3 => AllHeroClass.Explorer,
-                4 => AllHeroClass.FireMage,
-                5 => AllHeroClass.Monster,
-                6 => AllHeroClass.Warrior,
-                7 => AllHeroClass.WaterMage,
-                8 => AllHeroClass.WindMage,
-                _ => AllHeroClass.All
-            };
+                var cards = classCards.Where(c => c && c.Rarity == rarity).ToList();
+                if (cards.Count > 0) return cards[Random.Range(0, cards.Count)];
+                if (rarity == CardRarity.Common) return null;
+                rarity--;
+            }
         }
     }
 }

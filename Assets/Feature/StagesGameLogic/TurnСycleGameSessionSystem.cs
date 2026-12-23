@@ -52,7 +52,9 @@ namespace Feature.StagesGameLogic
         {
             _timerSystem.ShowTimer();
             _gameSessionPresenter.SetupEntityViews();
-            _gameSessionModel.PlayerHero.InitBoard();
+            var player = _gameSessionModel.PlayerHero;
+            player.HeroClassPurchaseCount.IncludeStartingDeck(player.MainHeroEntity().BaseDeck);
+            player.InitBoard();
             _battlefieldSystem.Init();
             _currencyManager.Init();
             _inventoryPresenter.Init();
